@@ -1,17 +1,4 @@
-"""
-download_data.py -- Download the SMS Spam Collection into data/ (one command, no manual steps).
 
-Source : UCI Machine Learning Repository, dataset 228 (Almeida & Hidalgo, 2011),
-         https://doi.org/10.24432/C5CC84
-License: Creative Commons Attribution 4.0 International (CC BY 4.0)
-
-Run from the repository root:
-    python src/download_data.py            # tries the UCI URLs in config.DATA_URLS
-    python src/download_data.py --force    # download again even if the file exists
-    python src/download_data.py --url URL  # use another URL (e.g. a mirror or file://)
-
-The script checks the result: 5,574 lines, each "ham<TAB>text" or "spam<TAB>text".
-"""
 import io
 import os
 import sys

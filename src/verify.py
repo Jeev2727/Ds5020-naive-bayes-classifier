@@ -1,4 +1,4 @@
-"""verify.py -- comparison helper used by every check script (from the Iteration 3 brief)."""
+
 import numpy as np
 
 

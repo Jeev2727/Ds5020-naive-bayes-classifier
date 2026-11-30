@@ -10,6 +10,9 @@
 
 \graphicspath{{../figures/}{figures/}}
 \newcommand{\fillin}[1]{\textcolor{red}{\textbf{[#1]}}}
+% ---- numbers produced by the scripts --------------------------------------
+% src/small_example.py -> small_results.tex, src/check_simulation.py -> sim_results.tex,
+% src/run_real.py -> real_results.tex. \res{name} prints a value; a missing one is red.
 \makeatletter
 \newcommand{\resdef}[2]{\expandafter\def\csname res@#1\endcsname{#2}}
 \newcommand{\res}[1]{\ifcsname res@#1\endcsname\csname res@#1\endcsname\else\fillin{#1}\fi}
