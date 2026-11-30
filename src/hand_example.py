@@ -1,3 +1,14 @@
+"""
+hand_example.py -- Reproduce the hand-worked example in the Iteration 2 report (Appendix A).
+
+Training messages (vocabulary: free, win, call, meet):
+    d1 spam "free win free"     d2 spam "win call"
+    d3 ham  "call meet"         d4 ham  "meet call meet"
+Test messages: t1 "free meet", t2 "free call".
+
+By hand: theta_spam = (3,3,2,1)/9, theta_ham = (1,1,3,4)/9,
+         P(spam | t1) = 3/7, P(spam | t2) = 2/3.
+"""
 import numpy as np
 
 from methods import my_count_matrix, my_linear_rule, my_nb_fit, my_posterior, my_scores, my_tokenize

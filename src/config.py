@@ -1,3 +1,9 @@
+"""
+config.py -- Every parameter of the project in one place.
+
+Change a value here and every script uses it. The values below are the ones behind all
+numbers in the Iteration 2 and 3 reports; changing any of them changes those numbers.
+"""
 import os
 
 # Paths

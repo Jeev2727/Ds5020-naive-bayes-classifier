@@ -1,3 +1,20 @@
+"""
+methods.py -- From-scratch Multinomial Naive Bayes, one function per algorithm step.
+
+Each function implements one numbered step of the algorithm in the report
+(Iteration 2, Section 8; Iteration 3, Table "Code-to-math map") and uses the same
+symbols. All arithmetic is NumPy. scipy.sparse is used only as a STORAGE FORMAT for the
+count matrix X (only 0.18% of its entries are non-zero); every formula is the same for a
+dense or a sparse X. scikit-learn appears only in the check scripts, never in this file.
+
+    X      (n x |V|)  document-term count matrix, X[d, w] = x_dw
+    Y      (n x 2)    one-hot labels, Y[d, c] = 1{y_d = c}; column 0 = ham, 1 = spam
+    C      (2 x |V|)  class-word counts, C[c, w] = n_{w,c}
+    N      (2,)       class word totals N_c
+    log_theta (2 x |V|)  log of smoothed theta_{w|c}
+    log_prior (2,)       log pi_c
+    S      (m x 2)    class log-scores of m messages
+"""
 import re
 
 import numpy as np
@@ -46,11 +63,13 @@ def my_count_matrix(token_lists, vocab, sparse=False):
 
 
 def _as_matrix(X):
+    """Keep a sparse X sparse; turn anything else into an ndarray."""
     return X if sp.issparse(X) else np.asarray(X)
 
 
 # Step 1: Y[d, c] = 1{y_d = c}
 def my_one_hot(y, k=2):
+    """Input: labels y, shape (n,), values in {0, 1}. Output: Y in {0,1}^{n x 2}."""
     y = np.asarray(y, dtype=int)
     Y = np.zeros((len(y), k), dtype=np.int64)
     Y[np.arange(len(y)), y] = 1
@@ -59,11 +78,13 @@ def my_one_hot(y, k=2):
 
 # Step 1: C = Y^T X,  C[c, w] = n_{w,c} = sum_{d: y_d = c} x_dw
 def my_class_counts(X, y):
+    """(2 x n)(n x |V|) = 2 x |V| class-word count matrix (dense ndarray for any X)."""
     return np.asarray(my_one_hot(y).T @ _as_matrix(X))
 
 
 # Step 2: N = C 1,  N_c = sum_w n_{w,c}
 def my_class_totals(C):
+    """(2 x |V|)(|V| x 1) = 2-vector of word totals per class."""
     return C @ np.ones(C.shape[1])
 
 
@@ -77,6 +98,7 @@ def my_log_likelihoods(C, N, alpha=1.0):
 
 # Step 4: log pi_c = log(n_c / n),  n_c = (Y^T 1)_c   (Theorem 2)
 def my_log_priors(y):
+    """2-vector of log class priors (maximum-likelihood estimate)."""
     Y = my_one_hot(y)
     with np.errstate(divide="ignore"):
         return np.log((Y.T @ np.ones(len(Y))) / len(Y))
@@ -95,16 +117,19 @@ def my_scores(X, log_theta, log_prior):
 
 # w = log theta_1 - log theta_0,  b = log pi_1 - log pi_0;  spam iff w^T x + b > 0
 def my_linear_rule(log_theta, log_prior):
+    """Weight vector w (|V|,) and bias b of the equivalent linear classifier."""
     return log_theta[1] - log_theta[0], log_prior[1] - log_prior[0]
 
 
 # Step 6: y_hat_d = argmax_c S_dc   (Proposition 5)
 def my_predict(S):
+    """Input: S, shape (m, 2). Output: predicted class of each message, shape (m,)."""
     return np.argmax(S, axis=1)
 
 
 # Step 6: P(c | x) = exp(s_c - M - log sum_k exp(s_k - M)),  M = max_k s_k   (Proposition 9)
 def my_posterior(S):
+    """m x 2 posterior probabilities via log-sum-exp (no underflow, rows sum to 1)."""
     M = S.max(axis=1, keepdims=True)
     log_Z = M + np.log(np.exp(S - M).sum(axis=1, keepdims=True))
     return np.exp(S - log_Z)
@@ -112,6 +137,8 @@ def my_posterior(S):
 
 # Step 7: CM = Y_true^T Y_pred = [[TN, FP], [FN, TP]]   (Definition 10)
 def my_confusion_matrix(y_true, y_pred):
+    """2 x 2 confusion matrix, rows = true class, columns = predicted class.
+    Computed as a matrix product of one-hot matrices: CM = Y_true^T Y_pred."""
     return my_one_hot(y_true).T @ my_one_hot(y_pred)
 
 
@@ -137,6 +164,8 @@ def my_wilson(k, N, z=1.959963984540054):
 
 # Steps 1-4
 def my_nb_fit(X, y, alpha=1.0):
+    """Steps 1-4. Input: X (n x |V|, dense or sparse), y (n,), alpha.
+    Output: dict with C (2 x |V|), N (2,), alpha, log_lik (2 x |V|) and log_prior (2,)."""
     C = my_class_counts(X, y)
     N = my_class_totals(C)
     return {"C": C, "N": N, "alpha": alpha,

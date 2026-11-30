@@ -1,3 +1,13 @@
+"""
+simulate.py -- The Iteration 2 simulation model as a function.
+
+    class   y_d ~ Categorical(prior),          prior = (0.8, 0.2)
+    words   x_d | y_d = c ~ Multinomial(L, theta_c),   theta_0, theta_1 ~ Dir(1, ..., 1)
+
+The random draws happen in exactly the same order as in Iteration 2 (theta_ham,
+theta_spam, labels, counts), so seed = 0 and n_docs = 2000 reproduce the Iteration 2
+data and numbers.
+"""
 import numpy as np
 
 import config as cfg

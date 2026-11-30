@@ -1,3 +1,16 @@
+"""
+check_simulation.py -- Iteration 3 simulation test on the Iteration 2 model.
+
+  1. Library check: from-scratch functions vs scikit-learn MultinomialNB (alpha = 1).
+  2. Truth check:   estimated theta and pi vs the true values, in standard errors.
+  3. Error vs n:    n = 50, 150, 500, 1500, 5000, 15000 on log-log axes.
+  4. Q4 and Q5:     confusion matrix, precision/recall; conditional-independence ratio.
+  5. Assumptions:   the Iteration 2 assumption checks, which must pass here by construction.
+  6. Stress test:   make the two word distributions more similar; precision and recall fall.
+
+Run from the repository root:   python src/check_simulation.py
+Outputs: figures/check_simulation.txt, figures/sim3_*.png, docs/sim_results.tex
+"""
 import os
 
 import matplotlib

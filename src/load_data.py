@@ -1,3 +1,13 @@
+"""
+load_data.py -- Load and describe the SMS Spam Collection (Iteration 2, Section 7).
+
+Expected file (not committed to Git, see README):
+    data/SMSSpamCollection   UCI version: tab-separated "label<TAB>text", no header
+or  data/spam.csv            Kaggle version: columns v1 (label), v2 (text), latin-1 encoding
+
+Run from the repository root:   python src/load_data.py
+Outputs: printed description, figures/data_*.png, figures/data_description.txt
+"""
 import os
 import sys
 from collections import Counter

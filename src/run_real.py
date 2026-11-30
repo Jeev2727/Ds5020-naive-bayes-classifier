@@ -1,3 +1,16 @@
+"""
+run_real.py -- Iteration 3: the from-scratch classifier on the SMS Spam Collection,
+verified against scikit-learn, plus the assumption checks on real data.
+
+Cleaning (recorded in the report): lower-case; delete apostrophes; replace all other
+punctuation and symbols by spaces; tokens = runs of [a-z0-9]. No rows are removed.
+Split: stratified 80/20 with seed 0 (same split as Iteration 2). Vocabulary from the
+training messages only. A second run removes duplicate texts BEFORE splitting.
+
+Run from the repository root:   python src/run_real.py
+Outputs: figures/real_results.txt, figures/real_*.png, figures/real_errors.txt,
+         docs/real_results.tex
+"""
 import os
 
 import matplotlib
