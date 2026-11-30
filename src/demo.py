@@ -1,3 +1,15 @@
+"""
+demo.py -- Live demo: classify SMS messages with the from-scratch Naive Bayes model.
+
+Trains on the same stratified 80/20 training split as run_real.py (seed 0), then for each
+message prints P(spam | x), the decision, and the words that pushed hardest toward each
+class, using the linear rule  log-odds = w^T x + b  (report, Theorem 6).
+
+Run from the repository root:
+    python src/demo.py                      # type messages, empty line to quit
+    python src/demo.py --examples           # built-in examples (no typing; presentation back-up)
+    python src/demo.py "Free entry! Txt WIN to 80086"   # classify the given messages
+"""
 import sys
 
 import numpy as np

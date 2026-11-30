@@ -1,3 +1,10 @@
+"""
+test_methods.py -- Automated checks of the from-scratch Naive Bayes (report equation numbers in
+the test names' docstrings). No dataset needed: the tests use the hand-worked examples and the
+Iteration 2 simulation.
+
+Run from the repository root:   python -m unittest discover -s tests -v
+"""
 import os
 import sys
 import unittest

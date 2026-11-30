@@ -1,3 +1,14 @@
+"""
+small_example.py -- Iteration 3, Q1 and Q2, step by step.
+
+Q1: 5 training messages, 5-word vocabulary. Every step is computed twice:
+    (a) by hand-style exact arithmetic with fractions.Fraction, and
+    (b) with the from-scratch functions in methods.py (floating point),
+and the two are compared. Then the result is checked a second way.
+Q2: the underflow problem with 500 probabilities of 0.01.
+
+Run from the repository root:   python src/small_example.py
+"""
 import math
 import os
 from fractions import Fraction as F
