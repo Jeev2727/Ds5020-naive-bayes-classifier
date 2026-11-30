@@ -3,8 +3,9 @@ methods.py -- From-scratch Multinomial Naive Bayes, one function per algorithm s
 
 Each function implements one numbered step of the algorithm in the report
 (Iteration 2, Section 8; Iteration 3, Table "Code-to-math map") and uses the same
-symbols. Only NumPy is used here. Libraries (scikit-learn, scipy) appear only in the
-check scripts, never in this file.
+symbols. All arithmetic is NumPy. scipy.sparse is used only as a STORAGE FORMAT for the
+count matrix X (only 0.16% of its entries are non-zero); every formula is the same for a
+dense or a sparse X. scikit-learn appears only in the check scripts, never in this file.
 
     X      (n x |V|)  document-term count matrix, X[d, w] = x_dw
     Y      (n x 2)    one-hot labels, Y[d, c] = 1{y_d = c}; column 0 = ham, 1 = spam
@@ -16,6 +17,7 @@ check scripts, never in this file.
 """
 import re
 import numpy as np
+from scipy import sparse as sp
 
 # ----------------------------------------------------------------------------- Step 0
 # Cleaning: lower-case, delete apostrophes ("don't" -> "dont"), replace every other
@@ -26,7 +28,7 @@ _ITER2_TOKEN = re.compile(r"[a-z0-9']+")
 
 
 def my_tokenize(text, keep_apostrophes=False):
-    """Step 0a: message text -> list of tokens w_1, ..., w_L.
+    """Step 0a: message text (str) -> list of L tokens w_1, ..., w_L (list of str).
     keep_apostrophes=True reproduces the Iteration 2 tokenizer exactly."""
     text = text.lower()
     if keep_apostrophes:
@@ -35,27 +37,44 @@ def my_tokenize(text, keep_apostrophes=False):
 
 
 def my_build_vocab(token_lists):
-    """Step 0b: V = set of all tokens in the TRAINING messages (sorted -> column order)."""
+    """Step 0b: V = set of all tokens in the TRAINING messages.
+    Input: list of token lists. Output: dict word -> column index 0..|V|-1 (sorted order)."""
     vocab = sorted({tok for toks in token_lists for tok in toks})
     return {w: j for j, w in enumerate(vocab)}
 
 
-def my_count_matrix(token_lists, vocab):
+def my_count_matrix(token_lists, vocab, sparse=False):
     """Step 0c: X[d, w] = x_dw = number of times word w occurs in message d.
+
+    Input : token_lists, a list of n token lists; vocab, a dict word -> column (|V| words).
+    Output: X of shape (n, |V|), int64. Dense ndarray by default, or a scipy.sparse CSR array
+            when sparse=True (same values; memory grows with the non-zeros, not n x |V|).
     Tokens not in V are dropped (closed vocabulary, assumption A6)."""
-    X = np.zeros((len(token_lists), len(vocab)), dtype=np.int64)
+    rows, cols = [], []
     for d, toks in enumerate(token_lists):
         for tok in toks:
             j = vocab.get(tok)
             if j is not None:
-                X[d, j] += 1
+                rows.append(d)
+                cols.append(j)
+    rows, cols = np.asarray(rows, dtype=np.int64), np.asarray(cols, dtype=np.int64)
+    shape = (len(token_lists), len(vocab))
+    if sparse:                       # duplicate (d, w) pairs are summed: they are the counts
+        return sp.csr_array((np.ones(len(rows), dtype=np.int64), (rows, cols)), shape=shape)
+    X = np.zeros(shape, dtype=np.int64)
+    np.add.at(X, (rows, cols), 1)    # vectorized: adds 1 for every occurrence of (d, w)
     return X
+
+
+def _as_matrix(X):
+    """Keep a sparse X sparse; turn anything else into an ndarray."""
+    return X if sp.issparse(X) else np.asarray(X)
 
 
 # ----------------------------------------------------------------------------- Step 1
 # Y[d, c] = 1{y_d = c}
 def my_one_hot(y, k=2):
-    """Y in {0,1}^{n x 2}."""
+    """Input: labels y, shape (n,), values in {0, 1}. Output: Y in {0,1}^{n x 2}."""
     y = np.asarray(y, dtype=int)
     Y = np.zeros((len(y), k), dtype=np.int64)
     Y[np.arange(len(y)), y] = 1
@@ -64,8 +83,8 @@ def my_one_hot(y, k=2):
 
 # C = Y^T X,   C[c, w] = n_{w,c} = sum_{d: y_d = c} x_dw
 def my_class_counts(X, y):
-    """(2 x n)(n x |V|) = 2 x |V| class-word count matrix."""
-    return my_one_hot(y).T @ np.asarray(X)
+    """(2 x n)(n x |V|) = 2 x |V| class-word count matrix (dense ndarray for any X)."""
+    return np.asarray(my_one_hot(y).T @ _as_matrix(X))
 
 
 # ----------------------------------------------------------------------------- Step 2
@@ -98,7 +117,7 @@ def my_log_priors(y):
 def my_scores(X, log_theta, log_prior):
     """(m x |V|)(|V| x 2) + broadcast prior = m x 2 log-scores, linear in the counts.
     A word with count 0 contributes nothing (theta^0 = 1), even if log theta = -inf."""
-    X = np.asarray(X)
+    X = _as_matrix(X)
     finite = np.isfinite(log_theta)
     S = X @ np.where(finite, log_theta, 0.0).T + log_prior
     hits_zero = ((X > 0).astype(int) @ (~finite).T.astype(int)) > 0
@@ -115,7 +134,7 @@ def my_linear_rule(log_theta, log_prior):
 # ----------------------------------------------------------------------------- Step 6
 # y_hat_d = argmax_c S_dc                                            (Proposition 5)
 def my_predict(S):
-    """Predicted class of each message."""
+    """Input: S, shape (m, 2). Output: predicted class of each message, shape (m,)."""
     return np.argmax(S, axis=1)
 
 
@@ -146,7 +165,7 @@ def my_precision_recall(cm):
 
 # (p_hat + z^2/2N  +/-  z sqrt(p_hat(1-p_hat)/N + z^2/4N^2)) / (1 + z^2/N)   (Theorem 10)
 def my_wilson(k, N, z=1.959963984540054):
-    """95% Wilson score interval for k successes in N trials."""
+    """95% Wilson score interval (lower, upper) for k successes in N trials; (nan, nan) if N = 0."""
     if N == 0:
         return (np.nan, np.nan)
     p = k / N
@@ -157,7 +176,8 @@ def my_wilson(k, N, z=1.959963984540054):
 
 # ----------------------------------------------------------------------------- wrappers
 def my_nb_fit(X, y, alpha=1.0):
-    """Steps 1-4. Returns the fitted model as a dict."""
+    """Steps 1-4. Input: X (n x |V|, dense or sparse), y (n,), alpha.
+    Output: dict with C (2 x |V|), N (2,), alpha, log_lik (2 x |V|) and log_prior (2,)."""
     C = my_class_counts(X, y)
     N = my_class_totals(C)
     return {"C": C, "N": N, "alpha": alpha,
@@ -166,7 +186,8 @@ def my_nb_fit(X, y, alpha=1.0):
 
 
 def my_nb_predict(model, X):
-    """Steps 5-6. Returns (predictions, joint log-scores S = log P(c) + sum_w x_w log P(w|c))."""
+    """Steps 5-6. Input: fitted model, X (m x |V|, dense or sparse).
+    Output: (predictions (m,), joint log-scores S (m x 2) = log P(c) + sum_w x_w log P(w|c))."""
     S = my_scores(X, model["log_lik"], model["log_prior"])
     return my_predict(S), S
 
@@ -179,10 +200,12 @@ def my_nb_predict(model, X):
 def my_pair_ratio_matrix(X, y, c):
     """|V| x |V| matrix of P_hat(w1, w2 | c) / (P_hat(w1|c) P_hat(w2|c)), from the
     co-occurrence matrix X_c^T X_c. Diagonal and pairs with a zero count are nan."""
-    Xc = np.asarray(X)[np.asarray(y) == c].astype(float)
-    L = Xc.sum(axis=1)
-    pairs = Xc.T @ Xc / np.sum(L * (L - 1))           # joint, off-diagonal entries
-    theta = Xc.sum(axis=0) / Xc.sum()                  # unsmoothed MLE n_{w,c} / N_c
+    Xc = _as_matrix(X)[np.asarray(y) == c].astype(float)
+    L = np.asarray(Xc.sum(axis=1)).ravel()
+    XtX = Xc.T @ Xc                                    # |V| x |V| co-occurrence matrix
+    XtX = XtX.toarray() if sp.issparse(XtX) else XtX
+    pairs = XtX / np.sum(L * (L - 1))                  # joint, off-diagonal entries
+    theta = np.asarray(Xc.sum(axis=0)).ravel() / Xc.sum()   # unsmoothed MLE n_{w,c} / N_c
     with np.errstate(divide="ignore", invalid="ignore"):
         R = pairs / np.outer(theta, theta)
     np.fill_diagonal(R, np.nan)

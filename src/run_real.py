@@ -18,14 +18,14 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from sklearn.naive_bayes import MultinomialNB               # check only
 from sklearn.metrics import confusion_matrix                # check only
+import config as cfg
 from load_data import load_sms, stratified_split
 from methods import (my_tokenize, my_build_vocab, my_count_matrix, my_nb_fit,
                      my_nb_predict, my_posterior, my_linear_rule, my_confusion_matrix,
                      my_precision_recall, my_wilson, my_pair_ratio_matrix)
 from verify import report, tex_number, TexResults, reliability
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FIG = os.path.join(ROOT, "figures")
+FIG, DOCS = cfg.FIG_DIR, cfg.DOCS_DIR
 log, res = [], TexResults()
 
 
@@ -34,14 +34,15 @@ def say(s=""):
     log.append(str(s))
 
 
-def run(texts, y, seed=0):
-    """Split, build V from training only, fit, predict. Returns a dict of everything."""
-    train, test = stratified_split(y, test_frac=0.2, seed=seed)
+def run(texts, y, seed=cfg.SEED):
+    """Split, build V from training only, fit, predict. Returns a dict of everything.
+    Count matrices are sparse CSR when cfg.SPARSE is True (same numbers, far less memory)."""
+    train, test = stratified_split(y, test_frac=cfg.TEST_FRAC, seed=seed)
     toks = [my_tokenize(t) for t in texts]
     vocab = my_build_vocab([toks[i] for i in train])
-    X_tr = my_count_matrix([toks[i] for i in train], vocab)
-    X_te = my_count_matrix([toks[i] for i in test], vocab)
-    model = my_nb_fit(X_tr, y[train], alpha=1.0)
+    X_tr = my_count_matrix([toks[i] for i in train], vocab, sparse=cfg.SPARSE)
+    X_te = my_count_matrix([toks[i] for i in test], vocab, sparse=cfg.SPARSE)
+    model = my_nb_fit(X_tr, y[train], alpha=cfg.ALPHA)
     pred, S = my_nb_predict(model, X_te)
     cm = my_confusion_matrix(y[test], pred)
     n_te_tokens = sum(len(toks[i]) for i in test)
@@ -81,9 +82,19 @@ res["realV"] = f"{len(R['vocab']):,}".replace(",", "{,}")
 res["realNHam"] = f"{int(m['N'][0]):,}".replace(",", "{,}")
 res["realNSpam"] = f"{int(m['N'][1]):,}".replace(",", "{,}")
 
+# Memory of X_train: dense int64 would need n x |V| x 8 bytes; CSR stores only the non-zeros.
+Xt = R["X_tr"]
+dense_mb = Xt.shape[0] * Xt.shape[1] * 8 / 2**20
+if hasattr(Xt, "nnz"):
+    sparse_mb = (Xt.data.nbytes + Xt.indices.nbytes + Xt.indptr.nbytes) / 2**20
+    say(f"X_train: {Xt.shape[0]} x {Xt.shape[1]}, {Xt.nnz} non-zeros "
+        f"({100 * Xt.nnz / (Xt.shape[0] * Xt.shape[1]):.2f}%); dense {dense_mb:.1f} MB vs sparse {sparse_mb:.2f} MB")
+    res["realMemDense"] = f"{dense_mb:.0f}"; res["realMemSparse"] = f"{sparse_mb:.1f}"
+    res["realNNZ"] = f"{Xt.nnz:,}".replace(",", "{,}")
+
 # ============================================================ Q3: library comparison
 say("\n=== Q3: from-scratch vs sklearn MultinomialNB(alpha=1), same count matrix ===")
-lib = MultinomialNB(alpha=1.0).fit(R["X_tr"], y[R["train"]])
+lib = MultinomialNB(alpha=cfg.ALPHA).fit(R["X_tr"], y[R["train"]])
 match = np.mean(R["pred"] == lib.predict(R["X_te"]))
 say(f"predictions matching sklearn: {match:.2%} of {len(R['pred'])}")
 e_prior, _ = report("log priors vs sklearn", m["log_prior"], lib.class_log_prior_, log)
@@ -118,7 +129,6 @@ res["realCMDiff"] = str(e_cm)
 
 # ============================================================ duplicates removed (A3)
 say("\n=== A3: duplicates ===")
-test_set = {texts[i] for i in R["test"]}
 train_set = {texts[i] for i in R["train"]}
 leak = sum(texts[i] in train_set for i in R["test"])
 say(f"test messages whose exact text also appears in training: {leak} of {len(R['test'])}")
@@ -131,7 +141,7 @@ say(f"de-duplicated: {keep.sum()} messages ({y_u.sum()} spam), |V| = {len(Ru['vo
     f"test {len(Ru['test'])}")
 say(f"  precision = {Mu['prec']:.4f} [{Mu['prec_ci'][0]:.4f}, {Mu['prec_ci'][1]:.4f}], "
     f"recall = {Mu['rec']:.4f} [{Mu['rec_ci'][0]:.4f}, {Mu['rec_ci'][1]:.4f}], accuracy = {Mu['acc']:.4f}")
-lib_u = MultinomialNB(alpha=1.0).fit(Ru["X_tr"], y_u[Ru["train"]])
+lib_u = MultinomialNB(alpha=cfg.ALPHA).fit(Ru["X_tr"], y_u[Ru["train"]])
 match_u = np.mean(Ru["pred"] == lib_u.predict(Ru["X_te"]))
 e_joint_u, _ = report("dedup: joint log-prob vs sklearn", Ru["S"], lib_u.predict_joint_log_proba(Ru["X_te"]), log)
 say(f"  dedup predictions matching sklearn: {match_u:.2%}")
@@ -149,7 +159,7 @@ res["dedupErrJoint"] = tex_number(e_joint_u)
 w, b = my_linear_rule(m["log_lik"], m["log_prior"])
 inv = {j: t for t, j in R["vocab"].items()}
 tot = m["C"].sum(axis=0)
-ok = tot >= 10                                   # words seen at least 10 times in training
+ok = tot >= cfg.MIN_COUNT_TOP_WORDS              # words seen at least 10 times in training
 order = np.argsort(w)
 top_spam = [(inv[j], w[j]) for j in order[::-1] if ok[j]][:10]
 top_ham = [(inv[j], w[j]) for j in order if ok[j]][:10]
@@ -183,23 +193,30 @@ for c, name in [(1, "spam"), (0, "ham")]:
     iu = np.triu_indices(len(th), 1)
     Lc = R["X_tr"][y[R["train"]] == c].sum(axis=1)
     expct = np.outer(th, th)[iu] * np.sum(Lc * (Lc - 1))
-    big = expct > 20                  # real data are sparse: 20 expected pairs (simulation: 200)
+    big = expct > cfg.PAIR_MIN_EXPECTED_REAL    # real data are sparse: 20 expected pairs (simulation: 200)
     med = np.nanmedian(Rm[iu][big])
     frac2 = np.mean(Rm[iu][big] > 2)
     say(f"  {name:4s}: median ratio over {big.sum()} frequent pairs = {med:.2f}; share with ratio > 2 = {frac2:.2f}")
     res[f"realPairMedian{name.capitalize()}"] = f"{med:.2f}"
     res[f"realPairShareTwo{name.capitalize()}"] = f"{frac2:.2f}"
     res[f"realPairCount{name.capitalize()}"] = str(int(big.sum()))
-rows_tex = " \\\\\n".join(f"{n} & \\texttt{{{a}}}, \\texttt{{{bb}}} & {tex_number(p, 3)} & "
-                          f"{tex_number(q, 3)} & {r:.2f}" for n, a, bb, p, q, r in pair_rows)
+def sci(x):
+    """3 significant figures in LaTeX math, e.g. $2.18\\times10^{-4}$ (same format for every entry)."""
+    m, e = f"{x:.2e}".split("e")
+    return f"${m}\\times10^{{{int(e)}}}$"
+
+
+rows_tex = " \\\\\n".join(f"{n} & \\texttt{{{a}}}, \\texttt{{{bb}}} & {sci(p)} & "
+                          f"{sci(q)} & {r:.2f}" for n, a, bb, p, q, r in pair_rows)
 res["realPairRows"] = rows_tex
 
 # ============================================================ A1: calibration
 post_spam = R["post"][:, 1]
 yt = y[R["test"]]
 pr, ob, cnt = reliability(post_spam, yt)
-extreme = np.mean((post_spam > 0.999) | (post_spam < 0.001))
-wrong_conf = np.mean(((post_spam > 0.999) & (yt == 0)) | ((post_spam < 0.001) & (yt == 1)))
+hi, lo = cfg.EXTREME_POSTERIOR, 1 - cfg.EXTREME_POSTERIOR
+extreme = np.mean((post_spam > hi) | (post_spam < lo))
+wrong_conf = np.mean(((post_spam > hi) & (yt == 0)) | ((post_spam < lo) & (yt == 1)))
 say(f"\nA1 calibration: share of test posteriors beyond 0.999 or 0.001 = {extreme:.3f} "
     f"(simulation 0.117); share confidently wrong = {wrong_conf:.4f}")
 for p_, o_, n_ in zip(pr, ob, cnt):
@@ -222,9 +239,9 @@ L_te = np.array([len(R["toks"][i]) for i in R["test"]])
 logodds = R["X_te"] @ w + b
 corr = np.corrcoef(L_te[yt == 1], logodds[yt == 1])[0, 1]
 say(f"A5 spam test messages: correlation between length L and log-odds w^T x + b = {corr:.2f}")
-short_spam = (yt == 1) & (L_te < 20)
+short_spam = (yt == 1) & (L_te < cfg.SHORT_SPAM_TOKENS)
 rec_short = np.mean(R["pred"][short_spam] == 1) if short_spam.any() else np.nan
-rec_long = np.mean(R["pred"][(yt == 1) & (L_te >= 20)] == 1)
+rec_long = np.mean(R["pred"][(yt == 1) & (L_te >= cfg.SHORT_SPAM_TOKENS)] == 1)
 say(f"A5 recall on spam with < 20 tokens = {rec_short:.3f} (n = {short_spam.sum()}), "
     f">= 20 tokens = {rec_long:.3f}")
 res["realOOV"] = f"{R['oov']:.4f}"; res["realLenCorr"] = f"{corr:.2f}"
@@ -244,5 +261,5 @@ res["realNErr"] = str(len(err_idx))
 
 with open(os.path.join(FIG, "real_results.txt"), "w") as f:
     f.write("\n".join(log) + "\n")
-res.write(os.path.join(ROOT, "docs", "real_results.tex"), "src/run_real.py")
+res.write(os.path.join(DOCS, "real_results.tex"), "src/run_real.py")
 print("\nSaved figures/real_results.txt, figures/real_*.png, figures/real_errors.txt, docs/real_results.tex")

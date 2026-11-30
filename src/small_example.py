@@ -13,12 +13,12 @@ import math
 import os
 from fractions import Fraction as F
 import numpy as np
+import config as cfg
 from verify import TexResults, tex_number
 from methods import (my_tokenize, my_count_matrix, my_one_hot, my_class_counts,
                      my_class_totals, my_log_likelihoods, my_log_priors, my_scores,
                      my_linear_rule, my_predict, my_posterior)
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 out = []
 
 
@@ -158,9 +158,9 @@ res["smOddsDiff"] = tex_number(c3)
 res["smPostSpam"] = f"{float(post_frac[1]):.6f}"
 res["smUnderflowAt"] = str(first_zero)
 res["smLogSum"] = f"{log_sum:.4f}"
-os.makedirs(os.path.join(ROOT, "docs"), exist_ok=True)
-res.write(os.path.join(ROOT, "docs", "small_results.tex"), "src/small_example.py")
-os.makedirs(os.path.join(ROOT, "figures"), exist_ok=True)
-with open(os.path.join(ROOT, "figures", "small_example_output.txt"), "w") as f:
+os.makedirs(cfg.DOCS_DIR, exist_ok=True)
+res.write(os.path.join(cfg.DOCS_DIR, "small_results.tex"), "src/small_example.py")
+os.makedirs(cfg.FIG_DIR, exist_ok=True)
+with open(os.path.join(cfg.FIG_DIR, "small_example_output.txt"), "w") as f:
     f.write("\n".join(out) + "\n")
 print("\nSaved figures/small_example_output.txt")

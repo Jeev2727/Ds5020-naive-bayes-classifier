@@ -16,6 +16,7 @@ import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import config as cfg
 from methods import my_tokenize
 
 
@@ -23,9 +24,7 @@ def tokenize(text):
     """Iteration 2 tokenizer (keeps apostrophes) so this script's numbers stay unchanged."""
     return my_tokenize(text, keep_apostrophes=True)
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATA = os.path.join(ROOT, "data")
-FIG = os.path.join(ROOT, "figures")
+DATA, FIG = cfg.DATA_DIR, cfg.FIG_DIR
 os.makedirs(FIG, exist_ok=True)
 lines = []
 
@@ -37,7 +36,7 @@ def report(msg=""):
 
 def load_sms(data_dir=DATA):
     """Return a DataFrame with columns label ('ham'/'spam'), text, y (0 = ham, 1 = spam)."""
-    uci = os.path.join(data_dir, "SMSSpamCollection")
+    uci = os.path.join(data_dir, cfg.DATA_FILE)
     kaggle = os.path.join(data_dir, "spam.csv")
     if os.path.exists(uci):
         df = pd.read_csv(uci, sep="\t", header=None, names=["label", "text"],
@@ -48,15 +47,16 @@ def load_sms(data_dir=DATA):
         df.columns = ["label", "text"]
         source = "Kaggle spam.csv"
     else:
-        sys.exit("Dataset not found. See README.md -> 'Getting the data'.")
+        sys.exit("Dataset not found. Run  python src/download_data.py  (or see README.md).")
     df["label"] = df["label"].str.strip().str.lower()
     df["y"] = (df["label"] == "spam").astype(int)
     df.attrs["source"] = source
     return df
 
 
-def stratified_split(y, test_frac=0.2, seed=0):
-    """80/20 split that keeps the spam proportion equal in train and test."""
+def stratified_split(y, test_frac=cfg.TEST_FRAC, seed=cfg.SEED):
+    """Stratified split. Input: labels y (n,). Output: (train, test) index arrays.
+    The spam proportion is the same in both parts (assumption A4)."""
     rng = np.random.default_rng(seed)
     test = []
     for c in (0, 1):

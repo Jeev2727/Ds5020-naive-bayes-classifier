@@ -18,13 +18,13 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from sklearn.naive_bayes import MultinomialNB               # check only
 from sklearn.metrics import confusion_matrix                # check only
+import config as cfg
 from simulate import simulate_nb
 from methods import (my_nb_fit, my_nb_predict, my_posterior, my_confusion_matrix,
                      my_precision_recall, my_wilson, my_pair_ratio_matrix)
 from verify import report, tex_number, TexResults, reliability
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FIG = os.path.join(ROOT, "figures")
+FIG, DOCS = cfg.FIG_DIR, cfg.DOCS_DIR
 os.makedirs(FIG, exist_ok=True)
 log, res = [], TexResults()
 
@@ -35,15 +35,14 @@ def say(s=""):
 
 
 # ============================================================ 1. main run, library check
-Xc, y, theta = simulate_nb(n_docs=2000, V=20, L=3, seed=0)
+Xc, y, theta = simulate_nb()                                  # cfg.SIM_* parameters, seed cfg.SEED
 theta_true = np.vstack([theta[0], theta[1]])
-prior_true = np.array([0.8, 0.2])
-tr, te = slice(0, 1600), slice(1600, None)
+tr, te = slice(0, cfg.SIM_N_TRAIN), slice(cfg.SIM_N_TRAIN, None)
 
-model = my_nb_fit(Xc[tr], y[tr], alpha=1.0)
+model = my_nb_fit(Xc[tr], y[tr], alpha=cfg.ALPHA)
 pred, joint = my_nb_predict(model, Xc[te])
 post = my_posterior(joint)
-lib = MultinomialNB(alpha=1.0).fit(Xc[tr], y[tr])
+lib = MultinomialNB(alpha=cfg.ALPHA).fit(Xc[tr], y[tr])
 
 say("=== 1. Library check: from-scratch vs sklearn MultinomialNB(alpha=1), n = 2000 ===")
 match = np.mean(pred == lib.predict(Xc[te]))
@@ -64,7 +63,7 @@ N = model["N"]
 se = np.sqrt(theta_true * (1 - theta_true) / N[:, None])      # SE of the MLE n_wc / N_c
 z = np.abs(theta_mle - theta_true) / se
 z_s = np.abs(theta_hat - theta_true) / se
-e_true, _ = report("P(w|c) (alpha=1) vs truth", theta_hat, theta_true, log)
+report("P(w|c) (alpha=1) vs truth", theta_hat, theta_true, log)
 report("P(w|c) (MLE, alpha=0) vs truth", theta_mle, theta_true, log)
 for c, name in [(0, "ham"), (1, "spam")]:
     say(f"  {name:4s}: N_c = {int(N[c])}, ||theta_hat - theta||_2 = "
@@ -85,25 +84,21 @@ res["simMaxZHam"] = f"{z[0].max():.2f}"; res["simMaxZSpam"] = f"{z[1].max():.2f}
 res["simWithin"] = f"{100 * within:.0f}"
 res["simNHam"] = str(int(N[0])); res["simNSpam"] = str(int(N[1]))
 pi_hat = np.exp(model["log_prior"])
-se_pi = np.sqrt(0.2 * 0.8 / 1600)
-say(f"  prior: pi_hat_spam = {pi_hat[1]:.4f}, true 0.2, z = {abs(pi_hat[1] - 0.2) / se_pi:.2f}")
-res["simTrueErrHam"] = f"{np.linalg.norm(theta_hat[0] - theta_true[0]):.4f}"
-res["simTrueErrSpam"] = f"{np.linalg.norm(theta_hat[1] - theta_true[1]):.4f}"
-res["simMaxZHam"] = f"{z[0].max():.2f}"; res["simMaxZSpam"] = f"{z[1].max():.2f}"
-res["simWithin"] = f"{100 * within:.0f}"
-res["simNHam"] = str(int(N[0])); res["simNSpam"] = str(int(N[1]))
-res["simPiSpam"] = f"{pi_hat[1]:.4f}"; res["simPiZ"] = f"{abs(pi_hat[1] - 0.2) / se_pi:.2f}"
+p_spam = cfg.SIM_PRIOR[1]
+se_pi = np.sqrt(p_spam * (1 - p_spam) / cfg.SIM_N_TRAIN)
+say(f"  prior: pi_hat_spam = {pi_hat[1]:.4f}, true {p_spam}, z = {abs(pi_hat[1] - p_spam) / se_pi:.2f}")
+res["simPiSpam"] = f"{pi_hat[1]:.4f}"; res["simPiZ"] = f"{abs(pi_hat[1] - p_spam) / se_pi:.2f}"
 
 # ============================================================ 3. error vs n
 say("\n=== 3. Error against the truth vs sample size (fit on all n messages, seed 0) ===")
-sizes = [50, 150, 500, 1500, 5000, 15000]
+sizes = list(cfg.SIM_SIZES)
 rows = []
 for n in sizes:
-    Xn, yn, _ = simulate_nb(n_docs=n, V=20, L=3, seed=0)     # same theta for every n
-    mn = my_nb_fit(Xn, yn, alpha=1.0)
+    Xn, yn, _ = simulate_nb(n_docs=n)                        # same theta for every n
+    mn = my_nb_fit(Xn, yn, alpha=cfg.ALPHA)
     th = np.exp(mn["log_lik"])
     err = [np.linalg.norm(th[c] - theta_true[c]) for c in (0, 1)]
-    libn = MultinomialNB(alpha=1.0).fit(Xn, yn)
+    libn = MultinomialNB(alpha=cfg.ALPHA).fit(Xn, yn)
     lib_err = np.abs(mn["log_lik"] - libn.feature_log_prob_).max()
     rows.append((n, err[0], err[1], lib_err))
     say(f"  n = {n:6d}: ||err||_2 ham = {err[0]:.4f}, spam = {err[1]:.4f};  vs sklearn {lib_err:.1e}")
@@ -140,12 +135,13 @@ res["simPrec"] = f"{prec:.3f}"; res["simRec"] = f"{rec:.3f}"
 res["simPrecCI"] = f"[{lp:.3f}, {hp:.3f}]"; res["simRecCI"] = f"[{lr:.3f}, {hr:.3f}]"
 
 say("\n=== 4. Q5: conditional independence, P(w1,w2|c) / (P(w1|c) P(w2|c)) ===")
-Xbig, ybig, _ = simulate_nb(n_docs=200_000, V=20, L=3, seed=0)   # large sample: small noise
+Xbig, ybig, _ = simulate_nb(n_docs=cfg.SIM_BIG_N)             # large sample: small noise
 for c, name in [(0, "ham"), (1, "spam")]:
     R, pairs, th = my_pair_ratio_matrix(Xbig, ybig, c)
     top = np.argsort(th)[::-1][:2]
-    iu = np.triu_indices(20, 1)
-    big = (np.outer(th, th)[iu] * np.sum(ybig == c) * 6) > 200     # expected pair count > 200
+    iu = np.triu_indices(cfg.SIM_V, 1)
+    n_pairs = np.sum(ybig == c) * cfg.SIM_L * (cfg.SIM_L - 1)    # ordered position pairs, L(L-1) per message
+    big = (np.outer(th, th)[iu] * n_pairs) > cfg.PAIR_MIN_EXPECTED_SIM
     med = np.nanmedian(R[iu][big])
     say(f"  {name:4s}: two most frequent words w{top[0]}, w{top[1]}: ratio = {R[top[0], top[1]]:.3f}; "
         f"median over {big.sum()} frequent pairs = {med:.3f}")
@@ -157,7 +153,7 @@ say("\n=== 5. Assumption checks on simulated data (all hold by construction) ===
 pr, ob, cnt = reliability(post[:, 1], y[te])
 gap = np.max(np.abs(pr - ob)[cnt >= 20]) if np.any(cnt >= 20) else np.nan
 say(f"  A1 calibration: max |predicted - observed| over bins with >= 20 messages = {gap:.3f}")
-extreme = np.mean((post[:, 1] > 0.999) | (post[:, 1] < 0.001))
+extreme = np.mean((post[:, 1] > cfg.EXTREME_POSTERIOR) | (post[:, 1] < 1 - cfg.EXTREME_POSTERIOR))
 say(f"  A1 fraction of posteriors beyond 0.999 or 0.001 = {extreme:.3f}")
 share_tr, share_te = y[tr].mean(), y[te].mean()
 say(f"  A4 spam share: train {share_tr:.4f}, test {share_te:.4f}")
@@ -180,10 +176,10 @@ say("\n=== 6. Stress test: theta_spam <- (1-t) theta_spam + t theta_ham ===")
 ts = np.linspace(0, 1, 11)
 P_R = []
 for t in ts:
-    Xs, ys, _ = simulate_nb(n_docs=1600 + 20000, V=20, L=3, seed=0, mix=t)
-    ms = my_nb_fit(Xs[:1600], ys[:1600])
-    ps, _ = my_nb_predict(ms, Xs[1600:])
-    p_, r_ = my_precision_recall(my_confusion_matrix(ys[1600:], ps))
+    Xs, ys, _ = simulate_nb(n_docs=cfg.SIM_N_TRAIN + cfg.SIM_STRESS_TEST_N, mix=t)
+    ms = my_nb_fit(Xs[tr], ys[tr], alpha=cfg.ALPHA)
+    ps, _ = my_nb_predict(ms, Xs[te])
+    p_, r_ = my_precision_recall(my_confusion_matrix(ys[te], ps))
     P_R.append((p_, r_, np.mean(ps == 1)))
     say(f"  t = {t:.1f}: precision = {p_:.3f}, recall = {r_:.3f}, share predicted spam = {np.mean(ps == 1):.3f}")
 P_R = np.array(P_R)
@@ -192,12 +188,12 @@ res["stressRecHalf"] = f"{P_R[5, 1]:.3f}"; res["stressRecNine"] = f"{P_R[9, 1]:.
 plt.figure(figsize=(5, 3.6))
 plt.plot(ts, P_R[:, 0], "o-", label="precision")
 plt.plot(ts, P_R[:, 1], "s-", label="recall")
-plt.axhline(0.2, ls=":", c="gray", label="spam base rate 0.2")
+plt.axhline(p_spam, ls=":", c="gray", label=f"spam base rate {p_spam}")
 plt.xlabel(r"mixing $t$ (classes identical at $t=1$)"); plt.ylabel("value"); plt.ylim(-0.02, 1.02)
 plt.legend(fontsize=8); plt.tight_layout()
 plt.savefig(os.path.join(FIG, "sim3_stress_precision_recall.png"), dpi=200); plt.close()
 
 with open(os.path.join(FIG, "check_simulation.txt"), "w") as f:
     f.write("\n".join(log) + "\n")
-res.write(os.path.join(ROOT, "docs", "sim_results.tex"), "src/check_simulation.py")
+res.write(os.path.join(DOCS, "sim_results.tex"), "src/check_simulation.py")
 print("\nSaved figures/check_simulation.txt, figures/sim3_*.png, docs/sim_results.tex")
