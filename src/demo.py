@@ -12,6 +12,7 @@ Run from the repository root:
 """
 import sys
 import numpy as np
+import config as cfg
 from load_data import load_sms, stratified_split
 from methods import (my_tokenize, my_build_vocab, my_count_matrix, my_nb_fit,
                      my_nb_predict, my_posterior, my_linear_rule)
@@ -28,10 +29,10 @@ def train():
     """Fit on the stratified training split. Returns model, vocabulary, index->word map, w, b, n."""
     df = load_sms()
     texts, y = df["text"].tolist(), df["y"].to_numpy()
-    train_idx, _ = stratified_split(y, test_frac=0.2, seed=0)
+    train_idx, _ = stratified_split(y)                          # cfg.TEST_FRAC, cfg.SEED
     toks = [my_tokenize(texts[i]) for i in train_idx]
     vocab = my_build_vocab(toks)
-    model = my_nb_fit(my_count_matrix(toks, vocab), y[train_idx], alpha=1.0)
+    model = my_nb_fit(my_count_matrix(toks, vocab, sparse=cfg.SPARSE), y[train_idx], alpha=cfg.ALPHA)
     w, b = my_linear_rule(model["log_lik"], model["log_prior"])
     inv = {j: t for t, j in vocab.items()}
     return model, vocab, inv, w, b, len(train_idx)
@@ -62,7 +63,7 @@ def explain(msg, model, vocab, inv, w, b, k=5):
 
 def main(argv):
     model, vocab, inv, w, b, n = train()
-    print(f"Trained on {n} messages, |V| = {len(vocab)} words, smoothing alpha = 1.")
+    print(f"Trained on {n} messages, |V| = {len(vocab)} words, smoothing alpha = {cfg.ALPHA:g}.")
     if argv and argv[0] == "--examples":
         msgs = EXAMPLES
     elif argv:

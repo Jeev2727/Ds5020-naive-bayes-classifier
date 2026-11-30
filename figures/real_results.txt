@@ -2,6 +2,7 @@
 cleaning: lower-case, delete apostrophes, other punctuation -> space; rows removed: 0; messages empty after cleaning: 2
 split (seed 0): train 4460 (spam 0.1341), test 1114 (spam 0.1338)
 training vocabulary |V| = 7818;  N_ham = 55091, N_spam = 15157
+X_train: 4460 x 7818, 64148 non-zeros (0.18%); dense 266.0 MB vs sparse 1.01 MB
 
 === Q3: from-scratch vs sklearn MultinomialNB(alpha=1), same count matrix ===
 predictions matching sklearn: 100.00% of 1114

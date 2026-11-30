@@ -9,9 +9,11 @@ theta_spam, labels, counts), so seed = 0 and n_docs = 2000 reproduce the Iterati
 data and numbers.
 """
 import numpy as np
+import config as cfg
 
 
-def simulate_nb(n_docs=2000, V=20, L=3, seed=0, prior=(0.8, 0.2), mix=0.0):
+def simulate_nb(n_docs=cfg.SIM_N_DOCS, V=cfg.SIM_V, L=cfg.SIM_L, seed=cfg.SEED,
+                prior=cfg.SIM_PRIOR, mix=0.0):
     """Return (Xc, y, theta): counts (n_docs x V), labels, and the TRUE word
     distributions theta = {0: ham, 1: spam}.
 
