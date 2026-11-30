@@ -92,3 +92,5 @@ All parameters (seed 0, smoothing alpha = 1, 80/20 split, simulation settings) a
 | 2 | Notation, definitions, assumptions, derivations, math questions, algorithm, data description, simulation check | Submitted |
 | 3 | Small worked example, from-scratch implementation, simulation test, verification vs scikit-learn, assumption checks | Submitted |
 | 4 | Presentation (2 Dec), final technical report and code (4 Dec) | In progress |
+
+
