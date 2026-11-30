@@ -82,7 +82,7 @@ Every number in the Iteration 3 report comes from the three `docs/*_results.tex`
 these scripts. Upload them with `figures/` to Overleaf and recompile; nothing is retyped by hand.
 All parameters (seed 0, smoothing alpha = 1, 80/20 split, simulation settings) are set once in `src/config.py`, and all randomness uses `np.random.default_rng(config.SEED)`, so every run gives the same numbers.
 
-**Efficiency.** The count matrix is stored as a scipy.sparse CSR array (`config.SPARSE = True`): only 0.16% of its entries are non-zero, so the 4,460 x 7,818 training matrix needs under 1 MB instead of about 266 MB dense. All formulas are NumPy matrix products and are identical for dense and sparse storage (checked by the tests).
+**Efficiency.** The count matrix is stored as a scipy.sparse CSR array (`config.SPARSE = True`): only 0.18% of its entries are non-zero, so the 4,460 x 7,818 training matrix needs under 1 MB instead of about 266 MB dense. All formulas are NumPy matrix products and are identical for dense and sparse storage (checked by the tests).
 
 ## Iteration status
 
