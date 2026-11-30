@@ -1,10 +1,3 @@
-"""
-test_methods.py -- Automated checks of the from-scratch Naive Bayes (report equation numbers in
-the test names' docstrings). No dataset needed: the tests use the hand-worked examples and the
-Iteration 2 simulation.
-
-Run from the repository root:   python -m unittest discover -s tests -v
-"""
 import os
 import sys
 import unittest
@@ -13,12 +6,13 @@ from fractions import Fraction as F
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
-import config as cfg                                                    # noqa: E402
-from load_data import stratified_split                                  # noqa: E402
-from methods import (my_tokenize, my_count_matrix, my_nb_fit, my_nb_predict, my_scores,   # noqa: E402
-                     my_posterior, my_linear_rule, my_confusion_matrix, my_precision_recall,
-                     my_wilson, my_pair_ratio_matrix)
-from simulate import simulate_nb                                        # noqa: E402
+
+import config as cfg
+from load_data import stratified_split
+from methods import (my_confusion_matrix, my_count_matrix, my_linear_rule, my_nb_fit,
+                     my_nb_predict, my_pair_ratio_matrix, my_posterior, my_precision_recall,
+                     my_scores, my_tokenize, my_wilson)
+from simulate import simulate_nb
 
 
 def counts(texts, vocab, sparse=False):
@@ -33,14 +27,16 @@ class HandExamples(unittest.TestCase):
         vocab = {"free": 0, "win": 1, "call": 2, "meet": 3}
         X = counts(["free win free", "win call", "call meet", "meet call meet"], vocab)
         m = my_nb_fit(X, np.array([1, 1, 0, 0]), alpha=1.0)
-        np.testing.assert_allclose(np.exp(m["log_lik"]), np.array([[1, 1, 3, 4], [3, 3, 2, 1]]) / 9, atol=1e-15)
+        hand_theta = np.array([[1, 1, 3, 4], [3, 3, 2, 1]]) / 9
+        np.testing.assert_allclose(np.exp(m["log_lik"]), hand_theta, atol=1e-15)
         _, S = my_nb_predict(m, counts(["free meet", "free call"], vocab))
         np.testing.assert_allclose(my_posterior(S)[:, 1], [3 / 7, 2 / 3], atol=1e-15)
 
     def test_iteration3_example(self):
         """Iteration 3, Q1: P(spam | 'free call home') = 3993/6190."""
         vocab = {w: j for j, w in enumerate(["free", "win", "call", "meet", "home"])}
-        X = counts(["free win call", "win free free", "call win", "meet home", "call meet home meet"], vocab)
+        train = ["free win call", "win free free", "call win", "meet home", "call meet home meet"]
+        X = counts(train, vocab)
         m = my_nb_fit(X, np.array([1, 1, 1, 0, 0]), alpha=1.0)
         _, S = my_nb_predict(m, counts(["free call home"], vocab))
         self.assertAlmostEqual(my_posterior(S)[0, 1], float(F(3993, 6190)), places=15)
@@ -75,7 +71,7 @@ class Theorems(unittest.TestCase):
     def test_log_sum_exp_no_underflow(self):
         """Proposition 9: posteriors from scores near -2300 (0.01^500) are finite and sum to 1."""
         S = np.array([[500 * np.log(0.01), 500 * np.log(0.012)]])
-        self.assertEqual(float(np.prod(np.full(500, 0.01))), 0.0)       # the naive product underflows
+        self.assertEqual(float(np.prod(np.full(500, 0.01))), 0.0)   # the plain product underflows
         P = my_posterior(S)
         self.assertTrue(np.isfinite(P).all())
         self.assertAlmostEqual(P.sum(), 1.0, places=12)
@@ -118,10 +114,12 @@ class Implementation(unittest.TestCase):
         Xs = sp.csr_array(self.X)
         md, ms = my_nb_fit(self.X, self.y), my_nb_fit(Xs, self.y)
         np.testing.assert_array_equal(md["C"], ms["C"])
-        np.testing.assert_allclose(my_nb_predict(md, self.X)[1], my_nb_predict(ms, Xs)[1], atol=1e-12)
+        S_dense, S_sparse = my_nb_predict(md, self.X)[1], my_nb_predict(ms, Xs)[1]
+        np.testing.assert_allclose(S_dense, S_sparse, atol=1e-12)
         vocab = {"a": 0, "b": 1, "c": 2}
         texts = ["a b a", "c", "", "b b z"]
-        np.testing.assert_array_equal(counts(texts, vocab), counts(texts, vocab, sparse=True).toarray())
+        dense, sparse = counts(texts, vocab), counts(texts, vocab, sparse=True).toarray()
+        np.testing.assert_array_equal(dense, sparse)
 
     def test_simulation_reproduces_iteration2(self):
         """simulate_nb(seed 0) gives the Iteration 2 data: N = (3789, 1011), pi_hat_ham = 0.7894."""

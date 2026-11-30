@@ -1,23 +1,14 @@
-"""
-small_example.py -- Iteration 3, Q1 and Q2, step by step.
-
-Q1: 5 training messages, 5-word vocabulary. Every step is computed twice:
-    (a) by hand-style exact arithmetic with fractions.Fraction, and
-    (b) with the from-scratch functions in methods.py (floating point),
-and the two are compared. Then the result is checked a second way.
-Q2: the underflow problem with 500 probabilities of 0.01.
-
-Run from the repository root:   python src/small_example.py
-"""
 import math
 import os
 from fractions import Fraction as F
+
 import numpy as np
+
 import config as cfg
+from methods import (my_class_counts, my_class_totals, my_count_matrix, my_linear_rule,
+                     my_log_likelihoods, my_log_priors, my_one_hot, my_posterior, my_predict,
+                     my_scores, my_tokenize)
 from verify import TexResults, tex_number
-from methods import (my_tokenize, my_count_matrix, my_one_hot, my_class_counts,
-                     my_class_totals, my_log_likelihoods, my_log_priors, my_scores,
-                     my_linear_rule, my_predict, my_posterior)
 
 out = []
 
@@ -36,7 +27,7 @@ def section(title):
     say("\n" + "=" * 70 + f"\n{title}\n" + "=" * 70)
 
 
-# ============================================================================ Q1 data
+# Q1 data
 vocab_words = ["free", "win", "call", "meet", "home"]
 vocab = {w: j for j, w in enumerate(vocab_words)}
 train = ["free win call", "win free free", "call win",      # spam
@@ -71,21 +62,25 @@ say(C)
 N = my_class_totals(C)
 say(f"\nStep 2  N = C 1 = {N.astype(int)}   (N_ham = {int(N[0])}, N_spam = {int(N[1])})")
 
-# Step 3: smoothed likelihoods, exact fractions
-theta_frac = [[F(int(C[c, w]) + alpha, int(N[c]) + alpha * V) for w in range(V)] for c in (0, 1)]
-say(f"\nStep 3  theta_(w|c) = (n_wc + 1) / (N_c + |V|)   (Theorem 4)")
-say(f"  ham : denominator {int(N[0])} + {V} = {int(N[0]) + V},  theta = {frac_vec(theta_frac[0])}")
-say(f"  spam: denominator {int(N[1])} + {V} = {int(N[1]) + V},  theta = {frac_vec(theta_frac[1])}")
+# Step 3: smoothed likelihoods as exact fractions
+theta_frac = [[F(int(C[c, w]) + alpha, int(N[c]) + alpha * V) for w in range(V)]
+              for c in (0, 1)]
+say("\nStep 3  theta_(w|c) = (n_wc + 1) / (N_c + |V|)   (Theorem 4)")
+say(f"  ham : denominator {int(N[0])} + {V} = {int(N[0]) + V},  "
+    f"theta = {frac_vec(theta_frac[0])}")
+say(f"  spam: denominator {int(N[1])} + {V} = {int(N[1]) + V},  "
+    f"theta = {frac_vec(theta_frac[1])}")
 say(f"  row sums: ham {sum(theta_frac[0])}, spam {sum(theta_frac[1])}")
 
 # Step 4: priors
 n_c = [int(v) for v in Y.sum(axis=0)]
 prior_frac = [F(n_c[0], len(y)), F(n_c[1], len(y))]
-say(f"\nStep 4  priors pi_c = n_c / n = {prior_frac[0]} (ham), {prior_frac[1]} (spam)   (Theorem 2)")
+say(f"\nStep 4  priors pi_c = n_c / n = {prior_frac[0]} (ham), {prior_frac[1]} (spam)"
+    f"   (Theorem 2)")
 
-# Step 5a: classify with probabilities (exact)
+# Step 5a: classify with exact probabilities
 say("\nStep 5a  classify the new message WITH PROBABILITIES (Theorem 1)")
-words_in = [w for w in my_tokenize(new_msg)]
+words_in = my_tokenize(new_msg)
 unnorm = []
 for c, name in [(0, "ham"), (1, "spam")]:
     factors = [prior_frac[c]] + [theta_frac[c][vocab[w]] for w in words_in]
@@ -99,7 +94,7 @@ say(f"  P(ham | x) = {post_frac[0]} = {float(post_frac[0]):.6f}")
 say(f"  P(spam | x) = {post_frac[1]} = {float(post_frac[1]):.6f}")
 say(f"  prediction: {'spam' if post_frac[1] > post_frac[0] else 'ham'}")
 
-# Step 5b: classify with logs (code)
+# Step 5b: classify with logs, using the code
 log_theta = my_log_likelihoods(C, N, alpha)
 log_prior = my_log_priors(y)
 S = my_scores(x_new, log_theta, log_prior)
@@ -111,46 +106,55 @@ say(f"  prediction (argmax of log-scores): {'spam' if pred else 'ham'}")
 
 # Step 6: posterior by log-sum-exp
 P = my_posterior(S)[0]
-say(f"\nStep 6  log-sum-exp posterior (Proposition 9): P(ham|x) = {P[0]:.6f}, P(spam|x) = {P[1]:.6f}")
+say(f"\nStep 6  log-sum-exp posterior (Proposition 9): "
+    f"P(ham|x) = {P[0]:.6f}, P(spam|x) = {P[1]:.6f}")
 
 # Linear rule
 w_vec, b = my_linear_rule(log_theta, log_prior)
 odds_frac = unnorm[1] / unnorm[0]
-say(f"\nLinear rule: w = log theta_spam - log theta_ham = {np.round(w_vec, 4)},  b = log(3/2) = {b:.4f}")
-say(f"  w^T x + b = {float(w_vec @ x_new[0] + b):.6f} = log(spam/ham odds) = log({odds_frac}) = {math.log(odds_frac):.6f}")
+log_odds = float(w_vec @ x_new[0] + b)
+say(f"\nLinear rule: w = log theta_spam - log theta_ham = {np.round(w_vec, 4)},  "
+    f"b = log(3/2) = {b:.4f}")
+say(f"  w^T x + b = {log_odds:.6f} = log(spam/ham odds) = log({odds_frac}) "
+    f"= {math.log(odds_frac):.6f}")
 
-# ============================================================================ checks
+# Q1 checks
 section("Q1  Check the result a second way")
 theta_float = np.array([[float(v) for v in row] for row in theta_frac])
 c1 = np.abs(np.exp(log_theta) - theta_float).max()
 c2 = abs(P[1] - float(post_frac[1]))
-c3 = abs(float(w_vec @ x_new[0] + b) - math.log(odds_frac))
-say(f"  (1) every row of Theta sums to 1 (exact): {sum(theta_frac[0]) == 1 and sum(theta_frac[1]) == 1}")
+c3 = abs(log_odds - math.log(odds_frac))
+rows_sum_to_one = sum(theta_frac[0]) == 1 and sum(theta_frac[1]) == 1
+say(f"  (1) every row of Theta sums to 1 (exact): {rows_sum_to_one}")
 say(f"  (2) posteriors sum to 1 (exact): {sum(post_frac) == 1};  code: {P.sum():.16f}")
 say(f"  (3) probability route and log route predict the same class: "
     f"{(post_frac[1] > post_frac[0]) == bool(pred)}")
 say(f"  (4) code vs exact fractions: max |theta| diff = {c1:.1e}, |P(spam|x)| diff = {c2:.1e}, "
     f"|log-odds| diff = {c3:.1e}")
-say(f"  (5) Bayes by hand: P(spam|x) = pi_1 prod theta / P(x) = {unnorm[1]} / {Z} = {post_frac[1]}")
+say(f"  (5) Bayes by hand: P(spam|x) = pi_1 prod theta / P(x) = {unnorm[1]} / {Z} "
+    f"= {post_frac[1]}")
 
-# ============================================================================ Q2
+# Q2: underflow
 section("Q2  Underflow: multiply 500 probabilities of about 0.01")
 p = np.full(500, 0.01)
 running = np.cumprod(p)
 first_zero = int(np.argmax(running == 0)) + 1
 say(f"  np.prod(500 x 0.01)       = {float(np.prod(p))!r}     (true value 1e-1000)")
-say(f"  running product after 161 factors = {float(running[160])!r}  (subnormal, tiny but not 0)")
+say(f"  running product after 161 factors = {float(running[160])!r}  "
+    f"(subnormal, tiny but not 0)")
 say(f"  running product first becomes exactly 0.0 after {first_zero} factors")
 say(f"  smallest positive double  = {float(np.nextafter(0, 1))!r}")
 log_sum = np.sum(np.log(p))
 say(f"  with logs: sum(log 0.01)  = {log_sum:.4f}  = 500 * log(0.01) = {500 * math.log(0.01):.4f}")
-# Two classes whose products both underflow
-p_spam = np.full(500, 0.012)
-say(f"  two classes: prod(0.010) = {float(np.prod(p))!r}, prod(0.012) = {float(np.prod(p_spam))!r}  -> cannot compare")
-say(f"  in logs:     {np.sum(np.log(p)):.2f} vs {np.sum(np.log(p_spam)):.2f}  -> second class wins by "
-    f"{np.sum(np.log(p_spam)) - np.sum(np.log(p)):.2f} = 500 log(1.2)")
 
-# ============================================================================ save
+# two classes whose products both underflow
+p_spam = np.full(500, 0.012)
+say(f"  two classes: prod(0.010) = {float(np.prod(p))!r}, "
+    f"prod(0.012) = {float(np.prod(p_spam))!r}  -> cannot compare")
+say(f"  in logs:     {np.sum(np.log(p)):.2f} vs {np.sum(np.log(p_spam)):.2f}  "
+    f"-> second class wins by {np.sum(np.log(p_spam)) - np.sum(np.log(p)):.2f} = 500 log(1.2)")
+
+# save
 res = TexResults()
 res["smThetaDiff"] = tex_number(c1)
 res["smPostDiff"] = tex_number(c2)

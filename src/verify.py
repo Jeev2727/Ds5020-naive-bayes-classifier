@@ -1,9 +1,8 @@
-
 import numpy as np
 
 
 def report(name, mine, ref, log=None):
-    """Print max |mine - ref| and the relative error ||mine - ref|| / ||ref||; return both."""
+    """Print and return max |mine - ref| and the relative error ||mine - ref|| / ||ref||."""
     mine, ref = np.asarray(mine, float), np.asarray(ref, float)
     abs_err = np.abs(mine - ref).max()
     rel_err = np.linalg.norm(mine - ref) / np.linalg.norm(ref)
@@ -15,7 +14,7 @@ def report(name, mine, ref, log=None):
 
 
 def tex_number(x, digits=2):
-    """Format a float for LaTeX: 3.6e-15 -> 3.6\\times10^{-15}; 0 -> 0."""
+    """Format a float for LaTeX, e.g. 3.6e-15 -> 3.6\\times10^{-15}."""
     if x == 0:
         return "0"
     if not np.isfinite(x):
@@ -27,8 +26,7 @@ def tex_number(x, digits=2):
 
 
 class TexResults:
-    """Collect named results and write them as LaTeX macros: \\resdef{name}{value}.
-    The report prints them with \\res{name}; a missing value shows as a red placeholder."""
+    """Named results written as \\resdef{name}{value} lines for the report."""
 
     def __init__(self):
         self.items = {}
@@ -45,12 +43,14 @@ class TexResults:
 
 
 def reliability(post_spam, y, bins=10):
-    """Mean predicted P(spam) and observed spam rate in equal-width bins."""
+    """Mean predicted P(spam), observed spam rate and count in equal-width bins."""
     edges = np.linspace(0, 1, bins + 1)
     idx = np.clip(np.digitize(post_spam, edges) - 1, 0, bins - 1)
     pred, obs, cnt = [], [], []
     for k in range(bins):
         m = idx == k
         if m.sum() > 0:
-            pred.append(post_spam[m].mean()); obs.append(y[m].mean()); cnt.append(m.sum())
+            pred.append(post_spam[m].mean())
+            obs.append(y[m].mean())
+            cnt.append(m.sum())
     return np.array(pred), np.array(obs), np.array(cnt)

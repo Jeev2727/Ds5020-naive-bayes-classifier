@@ -1,10 +1,11 @@
-
 import sys
+
 import numpy as np
+
 import config as cfg
 from load_data import load_sms, stratified_split
-from methods import (my_tokenize, my_build_vocab, my_count_matrix, my_nb_fit,
-                     my_nb_predict, my_posterior, my_linear_rule)
+from methods import (my_build_vocab, my_count_matrix, my_linear_rule, my_nb_fit,
+                     my_nb_predict, my_posterior, my_tokenize)
 
 EXAMPLES = [
     "Congratulations! You have won a guaranteed prize. Call now to claim your reward.",
@@ -15,24 +16,25 @@ EXAMPLES = [
 
 
 def train():
-    """Fit on the stratified training split. Returns model, vocabulary, index->word map, w, b, n."""
+    """Fit on the training split. Returns (model, vocab, index -> word, w, b, n_train)."""
     df = load_sms()
     texts, y = df["text"].tolist(), df["y"].to_numpy()
-    train_idx, _ = stratified_split(y)                          # cfg.TEST_FRAC, cfg.SEED
+    train_idx, _ = stratified_split(y)
     toks = [my_tokenize(texts[i]) for i in train_idx]
     vocab = my_build_vocab(toks)
-    model = my_nb_fit(my_count_matrix(toks, vocab, sparse=cfg.SPARSE), y[train_idx], alpha=cfg.ALPHA)
+    X = my_count_matrix(toks, vocab, sparse=cfg.SPARSE)
+    model = my_nb_fit(X, y[train_idx], alpha=cfg.ALPHA)
     w, b = my_linear_rule(model["log_lik"], model["log_prior"])
     inv = {j: t for t, j in vocab.items()}
     return model, vocab, inv, w, b, len(train_idx)
 
 
 def explain(msg, model, vocab, inv, w, b, k=5):
-    """Print the decision for one message and the words with the largest w_j * x_j."""
-    x = my_count_matrix([my_tokenize(msg)], vocab)              # 1 x |V| counts
+    """Print the decision for one message and the words that pushed it most."""
+    x = my_count_matrix([my_tokenize(msg)], vocab)
     pred, S = my_nb_predict(model, x)
     p_spam = my_posterior(S)[0, 1]
-    contrib = w * x[0]                                          # each word's share of w^T x
+    contrib = w * x[0]
     used = np.flatnonzero(x[0])
     unseen = [t for t in my_tokenize(msg) if t not in vocab]
     print("-" * 72)

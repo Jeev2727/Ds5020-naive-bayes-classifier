@@ -1,16 +1,16 @@
-
 import io
 import os
 import sys
 import urllib.request
 import zipfile
+
 import config as cfg
 
 TARGET = os.path.join(cfg.DATA_DIR, cfg.DATA_FILE)
 
 
 def check(path):
-    """Return (ok, message) after checking the line count and the labels."""
+    """Return (ok, message) after checking the number of messages and the labels."""
     with open(path, encoding="utf-8") as f:
         rows = f.read().splitlines()
     labels = {r.split("\t", 1)[0] for r in rows if r}
@@ -23,7 +23,7 @@ def check(path):
 
 
 def fetch(url):
-    """Download a zip archive and return the bytes of the SMSSpamCollection member."""
+    """Download the zip archive and return the bytes of SMSSpamCollection."""
     with urllib.request.urlopen(url, timeout=60) as resp:
         payload = resp.read()
     with zipfile.ZipFile(io.BytesIO(payload)) as z:
@@ -43,10 +43,10 @@ def main(argv):
         try:
             print(f"Downloading {url} ...")
             data = fetch(url)
-        except Exception as e:                      # network error, 404, not a zip, ...
+        except Exception as e:
             print(f"  failed: {e}")
             continue
-        part = TARGET + ".part"                     # check first, then move into place
+        part = TARGET + ".part"
         with open(part, "wb") as f:
             f.write(data)
         ok, msg = check(part)
