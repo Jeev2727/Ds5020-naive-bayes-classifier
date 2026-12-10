@@ -990,7 +990,7 @@ Do they make sense, and do any reveal dataset artifacts that might not generaliz
 \textbf{Answer.} \emph{The top words are \texttt{claim} (\res{qThreeMaxLLR}), \texttt{prize}, \texttt{150p},
 \texttt{won}, \texttt{cs} and \texttt{tone} (\cref{fig:llr}; counts in \cref{tab:llr}, \cref{app:supp}).} The prize-scam vocabulary makes sense,
 but 14 of the top 20 are artifacts of this corpus: \res{qThreeDigitTop} are UK premium-rate prices or amounts,
-\res{qThreeUKTop} belong to 2000s UK mobile marketing (\emph{tone}, \emph{ringtone}, \emph{mob}, \emph{uk}), and one
+\res{qThreeUKTop} belong to 2000s UK mobile marketing (\emph{tone}, \emph{ringtone}, \emph{uk}, \emph{www}), and one
 (\texttt{cs}) is a fragment of ``T\&Cs'' made by our tokeniser. These would not carry over to today's spam.
 
 The LLR of word $w$ is exactly its weight $w_j$ in the linear rule (\cref{eq:linear}). With Laplace smoothing,
@@ -1015,19 +1015,19 @@ short-hand and UK marketing terms are specific to this corpus.}
 \textbf{Do they make sense?} Yes. \emph{claim}, \emph{prize}, \emph{won}, \emph{guaranteed}, \emph{awarded} and
 \emph{collection} are the vocabulary of prize scams (``You have WON a guaranteed \pounds1000 cash prize. To claim\ldots''),
 and they never or almost never occur in ham. One occurrence of \emph{claim} multiplies the spam odds by
-$e^{5.60}\approx270$. The list is stable: on average 83\% of the seed-0 top 20 are also in the top 20 of the other 19
+$e^{5.60}\approx270$. The list is stable: on average \res{qThreeStab}\% of the seed-0 top 20 are also in the top 20 of the other 19
 splits.
 
 \textbf{Artifacts that may not generalise.}
 \begin{itemize}[nosep]
-\item \emph{UK premium-rate pricing}: \texttt{150p}, \texttt{150ppm} and \texttt{18} (from ``18+'') are the
-price-per-message and age-gating formats of UK SMS services around 2010. Our tokeniser deletes the \pounds{} sign, so
-``\pounds1,000'' becomes \texttt{1} and \texttt{000}, and \texttt{1000}, \texttt{500}, \texttt{100} and \texttt{000} are
-prize amounts. Digit tokens appear in \res{qThreeDigitSpam}\% of spam and \res{qThreeDigitHam}\% of ham messages and
+\item \emph{UK premium-rate pricing}: \texttt{150p}, \texttt{150ppm}, \texttt{18} and \texttt{16} (from ``18+'' and
+``16+'') are the price-per-message and age-gating formats of UK SMS services around 2010. Our tokeniser deletes the
+\pounds{} sign, so ``\pounds1,000'' becomes \texttt{1} and \texttt{000}, and \texttt{5000}, \texttt{1000}, \texttt{500},
+\texttt{100} and \texttt{000} are prize amounts. Digit tokens appear in \res{qThreeDigitSpam}\% of spam and \res{qThreeDigitHam}\% of ham messages and
 carry \res{qThreeDigitMass}\% of the positive spam evidence $\sum_w x_w\max(w_j,0)$ in the test spam. They are real
 evidence here (dropping them costs \res{ablNodigitAbs} in $F_1$, \cref{sec:q1}), but the specific prices and short codes
 change with country and year.
-\item \emph{Mobile-era products}: \emph{tone}, \emph{ringtone}, \emph{mob} and \emph{uk} reflect ringtone subscription
+\item \emph{Mobile-era products}: \emph{tone}, \emph{ringtone} and \emph{uk} reflect ringtone subscription
 spam, which has largely disappeared; today's SMS spam is about parcel delivery, banking and cryptocurrency and uses
 shortened links.
 \item \emph{Tokeniser fragments}: \texttt{cs} comes from ``T\&Cs'' split at the ampersand. On the ham side, the most
@@ -1072,7 +1072,7 @@ bootstrap 95\% interval \res{qFourAucCI}: small, but just excluding zero. At thr
 false alarms at the same recall (\cref{tab:perf}).
 
 \textbf{Small training sets} (\cref{fig:roc}, right; full numbers in \cref{tab:lc}, \cref{app:supp}). With 20 messages (about 3 spam), Naive
-Bayes ranks better. From 50 messages on, logistic regression's AUC is higher, by 0.01--0.05, with the gap shrinking as $n$ grows.
+Bayes ranks better. From 50 messages on, logistic regression's AUC is higher, by 0.01--0.05; the gap is largest at $n=100$ and then shrinks as $n$ grows.
 At the default threshold the result is different: Naive Bayes has the higher $F_1$ at every size up to 2{,}000
 (at $n=100$: 0.689 against 0.402). The L2-penalised logistic regression shrinks its weights strongly when data are
 scarce, so its scores rank reasonably but rarely exceed the 0.5 threshold, and it flags very few messages. Naive Bayes

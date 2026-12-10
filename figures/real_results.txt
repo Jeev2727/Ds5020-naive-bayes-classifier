@@ -27,7 +27,7 @@ dedup: joint log-prob vs sklearn   max|diff| = 1.42e-14   rel = 3.09e-17
 
 linear rule: b = log(pi_1/pi_0) = -1.8653
 largest w (spam evidence): claim 5.60, prize 5.32, 150p 5.13, won 5.07, cs 4.96, tone 4.90, guaranteed 4.79, 18 4.74, www 4.70, 500 4.64
-smallest w (ham evidence): gt -4.48, lt -4.46, he -4.06, lor -3.88, she -3.84, da -3.74, later -3.70, too -3.46, ill -3.43, thats -3.40
+smallest w (ham evidence): gt -4.48, lt -4.46, he -4.06, lor -3.88, she -3.84, da -3.74, later -3.70, too -3.46, ill -3.43, much -3.40
 
 === Q5 / A1: P(w1,w2|c) / (P(w1|c) P(w2|c)) on the training messages ===
   spam: (free, call): P(w1,w2|c) = 2.18e-04, product = 2.09e-04, ratio = 1.05

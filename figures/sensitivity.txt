@@ -1,0 +1,19 @@
+=== alpha sweep, 20 splits: mean precision, recall, F1, AUC, log loss ===
+  alpha  0.01: P 0.969  R 0.935  F1 0.951 (sd 0.014)  AUC 0.9822  log loss 0.138
+  alpha  0.03: P 0.971  R 0.940  F1 0.955 (sd 0.013)  AUC 0.9832  log loss 0.119
+  alpha  0.10: P 0.969  R 0.943  F1 0.956 (sd 0.013)  AUC 0.9838  log loss 0.101
+  alpha  0.30: P 0.967  R 0.945  F1 0.956 (sd 0.012)  AUC 0.9835  log loss 0.092
+  alpha  1.00: P 0.972  R 0.929  F1 0.950 (sd 0.014)  AUC 0.9806  log loss 0.098
+  alpha  3.00: P 0.984  R 0.870  F1 0.923 (sd 0.014)  AUC 0.9705  log loss 0.148
+  alpha 10.00: P 0.998  R 0.672  F1 0.803 (sd 0.019)  AUC 0.9328  log loss 0.329
+  alpha with the highest mean F1: 0.1
+
+=== threshold t on the seed-0 split (alpha = 1) ===
+  t = 0.01 (log-odds > -4.60): P 0.684  R 0.946  decisions changed vs t = 0.5: 66
+  t = 0.10 (log-odds > -2.20): P 0.856  R 0.919  decisions changed vs t = 0.5: 20
+  t = 0.30 (log-odds > -0.85): P 0.951  R 0.913  decisions changed vs t = 0.5: 3
+  t = 0.50 (log-odds > +0.00): P 0.964  R 0.906  decisions changed vs t = 0.5: 0
+  t = 0.70 (log-odds > +0.85): P 0.978  R 0.906  decisions changed vs t = 0.5: 2
+  t = 0.90 (log-odds > +2.20): P 0.992  R 0.866  decisions changed vs t = 0.5: 10
+  t = 0.99 (log-odds > +4.60): P 1.000  R 0.852  decisions changed vs t = 0.5: 13
+  test posteriors strictly between 0.1 and 0.9: 30 of 1114
