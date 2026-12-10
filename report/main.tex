@@ -1,0 +1,1445 @@
+%% =====================================================================
+%%  DS 5020 Final Project Technical Report -- Team 8
+%%  Built on the course "General Technical Report Template".
+%%  Compiler: pdfLaTeX, then BibTeX, then pdfLaTeX twice (Overleaf does this).
+%%  Every number written as \res{...} is produced by a script in src/ and read
+%%  from results/*.tex (or ../docs/*.tex when compiled inside the repository).
+%% =====================================================================
+
+\documentclass[11pt,letterpaper]{article}
+
+%% ---------- Packages (all available on Overleaf by default) ----------
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{siunitx}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[round,authoryear]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\graphicspath{{figures/}{../figures/}}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\captionsetup{font=small,labelfont=bf}
+
+%% ---------- Guidance boxes and rubric tags (toggle on/off) ----------
+\newif\ifshowguidance
+\showguidancefalse
+\newcommand{\guidance}[1]{%
+  \ifshowguidance
+    \par\noindent\colorbox{gray!12}{\parbox{\dimexpr\linewidth-2\fboxsep}{%
+      \small\color{gray!40!black}\textbf{Guidance:} #1}}\par\medskip
+  \fi}
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{TODO:} #1}}
+\newcommand{\rubric}[2]{%
+  \ifshowguidance
+    \par\noindent{\small\color{blue!55!black}\textsf{Rubric: #1 [#2 pts]}}\par
+  \fi}
+
+%% ---------- Theorem-like environments ----------
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{requirement}{Requirement}
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+
+%% ---------- Handy math macros ----------
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\vect}[1]{\bm{#1}}
+\newcommand{\mat}[1]{\mathbf{#1}}
+\newcommand{\bigO}{\mathcal{O}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\newcommand{\bx}{\vect{x}}
+\newcommand{\bw}{\vect{w}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\Vs}{|\mathcal{V}|}
+
+%% ---------- Numbers produced by the scripts ----------
+\makeatletter
+\newcommand{\resdef}[2]{\expandafter\def\csname res@#1\endcsname{#2}}
+\newcommand{\res}[1]{\ifcsname res@#1\endcsname\csname res@#1\endcsname\else\textcolor{red}{\textbf{[#1]}}\fi}
+\makeatother
+\newcommand{\loadres}[1]{\IfFileExists{results/#1}{\input{results/#1}}{\IfFileExists{../docs/#1}{\input{../docs/#1}}{}}}
+\loadres{small_results.tex}
+\loadres{sim_results.tex}
+\loadres{real_results.tex}
+\loadres{questions_results.tex}
+\loadres{sensitivity_results.tex}
+
+%% ---------- Code listing style ----------
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue!70!black}\bfseries,
+  commentstyle=\color{green!40!black}\itshape,
+  stringstyle=\color{red!60!black},
+  numbers=left, numberstyle=\tiny\color{gray},
+  frame=single, rulecolor=\color{gray!50},
+  breaklines=true, showstringspaces=false, tabsize=4, columns=fullflexible, keepspaces=true
+}
+
+%% =====================================================================
+%%  PROJECT INFORMATION
+%% =====================================================================
+\newcommand{\coursename}{DS 5020 -- Introduction to Linear Algebra and Probability for Data Science}
+\newcommand{\reporttype}{Final Project Technical Report}
+\newcommand{\semester}{Fall 2026}
+\newcommand{\institution}{Northeastern University}
+\newcommand{\instructor}{Instructor: Dr.\ Fatema Nafa}
+\newcommand{\projecttitle}{Spam or Ham? A Naive Bayes SMS Classifier Derived by Hand, Implemented from Scratch, and Verified}
+\newcommand{\teamnumber}{Team \#\,8}
+\newcommand{\coderepo}{\url{https://github.com/Jeev2727/Ds5020-naive-bayes-classifier}}
+\newcommand{\emailjeevan}{mandala.je@northeastern.edu}   
+\newcommand{\emailanand}{battula.an@northeastern.edu}
+%% =====================================================================
+
+\begin{document}
+
+%% ---------------------------- TITLE PAGE -----------------------------
+\begin{titlepage}
+  \centering
+  \vspace*{1.2cm}
+  {\large\bfseries \coursename\par}
+  \vspace{0.2cm}
+  {\large \reporttype\par}
+  \vspace{0.3cm}
+  {\normalsize \institution \quad\textbullet\quad \semester \quad\textbullet\quad \instructor\par}
+  \vspace{1.8cm}
+  {\LARGE\bfseries \projecttitle\par}
+  \vspace{1.2cm}
+  {\large \teamnumber\par}
+  \vspace{0.8cm}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Member} & \textbf{Email} \\
+    \midrule
+    Jeevan Mandala (team leader) & \emailjeevan \\
+    Anand Joel Battula & \emailanand \\
+    \bottomrule
+  \end{tabular}
+  \vspace{1.2cm}
+
+  {\normalsize Code and data: \coderepo\par}
+  \vfill
+  {\normalsize \today\par}
+\end{titlepage}
+
+%% ------------------------------ ABSTRACT -----------------------------
+\begin{abstract}
+Spam text messages often contain prize scams and premium-rate numbers, and a filter has to catch them
+without deleting genuine messages. We ask whether word counts and Bayes' theorem are enough to separate
+spam from ordinary messages (``ham''), and how much the model's independence assumption affects the
+results. We derive
+a Multinomial Naive Bayes classifier by hand, including maximum-likelihood estimation with a Lagrange
+multiplier, Laplace smoothing as a Dirichlet posterior mean and the equivalent linear rule
+$\bw^\top\bx+b>0$, and implement every step from scratch in NumPy. We use the UCI SMS Spam Collection
+(5{,}574 messages, 13.4\% spam) with a stratified 80/20 split. The implementation matches exact
+fractions, recovers known parameters in simulation and agrees with scikit-learn on \res{realMatch}\% of
+predictions. On \res{realTest} unseen messages it reaches precision \res{realPrec} and recall
+\res{realRec} (AUC \res{qFourAucNB}), against an always-ham baseline that catches no spam. A
+logistic-regression comparison on the same features is slightly better in AUC (\res{qFourAucLR}),
+but Naive Bayes ranks better with only 20 training messages and has a higher $F_1$ at the default
+threshold for every training size up to 2{,}000. A token-pair test that we built from $X^\top X$ shows
+that conditional independence fails for phrase-like word pairs. As a result the log-odds are about
+\res{qFivePlattInv} times too large, and \res{qFiveExtRaw}\% of test posteriors are beyond 0.999 or 0.001.
+Isotonic calibration cuts the test log loss from \res{qFiveLLRaw} to \res{qFiveLLIso} without
+changing the ranking.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%% =====================================================================
+%%  1 INTRODUCTION
+%% =====================================================================
+\section{Introduction}
+\label{sec:intro}
+
+\subsection{Problem Statement and Motivation}
+\rubric{Problem Statement \& Motivation}{5}
+The main question of this project is \emph{whether we can reliably decide from the words of a text
+message alone if it is spam, and how far we can trust the probability the model gives for that
+decision.} Text-message spam can cost people money through prize scams, phishing links and
+premium-rate numbers, and since an SMS arrives on a personal phone it is usually read right away. For
+this reason mobile operators, messaging apps and phone makers filter messages before delivery. A
+useful filter should catch most spam, but it is more important that it does not delete genuine
+messages, because losing a message from a friend or a bank is worse than letting one spam message
+through. Our results are mainly relevant to the engineers who build these filters and have to choose
+their threshold.
+
+Naive Bayes is one of the oldest and most widely used spam filters \citep{sahami1998,mccallum1998}.
+Instead of calling a library, we derive every formula, implement it from scratch, check it, and test
+its assumptions on real data. Because only 13.4\%
+of messages are spam, a filter that never flags anything is already 86.6\% accurate. We therefore
+judge success by precision $P(\text{spam}\mid\text{flagged})$, recall $P(\text{flagged}\mid\text{spam})$
+and the area under the ROC curve, not by accuracy.
+
+\subsection{Objectives, Research Questions and Requirements}
+\label{sec:objectives}
+\rubric{Objectives / Research Questions (or Requirements)}{5}
+\begin{description}[nosep,leftmargin=3em,style=nextline]
+  \item[RQ1] \emph{Correctness.} Does our from-scratch implementation compute exactly the Naive Bayes
+  formulas, and do those formulas recover the true parameters when the model's assumptions hold?
+  (Measured by the maximum difference from exact fractions and from scikit-learn, with $10^{-10}$ as the pass level,
+  and by the error against known simulation parameters.)
+  \item[RQ2] \emph{Performance.} How well does the classifier detect spam on unseen messages, with what
+  uncertainty, compared with an always-ham baseline and with a discriminative model (logistic regression)?
+  (Precision and recall with 95\% Wilson intervals, $F_1$, AUC.)
+  \item[RQ3] \emph{Assumptions and probabilities.} Does conditional independence hold for real text
+  messages, and does its failure damage the decisions, the probabilities, or both? Can the probabilities
+  be repaired? (Token-pair ratio, share of extreme posteriors, ECE and log loss before and after calibration.)
+\end{description}
+The five questions assigned by the instructor (\cref{sec:questions}) refine RQ2 and RQ3: preprocessing
+(Q1), numerical stability (Q2), the learned word weights (Q3), the comparison with logistic regression
+(Q4) and calibration (Q5).
+
+\subsection{Contributions and Report Outline}
+\begin{itemize}[nosep]
+  \item A complete derivation of Multinomial Naive Bayes: maximum likelihood by a Lagrange multiplier,
+  Laplace smoothing as a Dirichlet posterior mean, and the equivalence with a linear classifier (\cref{sec:formulation}).
+  \item A from-scratch NumPy implementation in which training ($C=Y^\top X$) and prediction
+  ($S=X(\log\Theta)^\top+\mathbf 1\log\vect\pi^\top$) are single matrix products on a sparse count matrix,
+  plus our own ROC/AUC, Platt scaling and calibration metrics, all checked by 18 unit tests.
+  \item Three independent checks of the implementation: exact fractions, known truth in simulation, and scikit-learn (\cref{sec:validation}).
+  \item A new estimator for testing conditional independence from $X^\top X$, with a proof that it equals one
+  under the assumption (\cref{prop:pairs}), and a link from its failure to overconfident probabilities.
+  \item An ablation of the preprocessing pipeline, a comparison with logistic regression including a learning
+  curve, a sensitivity study of $\alpha$ and the threshold, and a calibration study with reliability diagrams.
+\end{itemize}
+\Cref{sec:data} describes the data, \cref{sec:background} the background, \cref{sec:methods} the
+methodology and design, \cref{sec:results} the results and their limitations, \cref{sec:questions}
+answers the five assigned report questions, \cref{sec:conclusion} concludes, and
+\cref{sec:contributions} lists each member's contributions.
+
+%% =====================================================================
+%%  2 DATA
+%% =====================================================================
+\section{Data, Inputs and System Description}
+\label{sec:data}
+\rubric{Data Description (or System Description \& Inputs)}{5}
+
+\subsection{Source and Description}
+We use the SMS Spam Collection \citep{almeida2011} from the UCI Machine Learning Repository
+\citep{uci_sms}, licensed CC BY 4.0. It contains 5{,}574 English text messages collected around 2011,
+mostly from the UK and Singapore, each labelled \emph{ham} (4{,}827) or \emph{spam} (747). Each record
+has two fields, the label (categorical) and the message text (string), stored as one tab-separated line
+with no header. There are no missing values. \Cref{tab:data} summarises the collection. We also generate
+simulated inputs from the Naive Bayes model itself, with known parameters
+($\Vs=20$ words, $L=3$ words per message, $\vect\pi=(0.8,0.2)$, $\vect\theta_c\sim\mathrm{Dirichlet}(\mathbf 1)$,
+seed 0, 50 to 200{,}000 messages), so that the estimates can be compared with the truth (\cref{sec:validation}).
+
+\begin{table}[H]
+\centering
+\caption{Summary of the SMS Spam Collection (all 5{,}574 messages, before splitting). Lengths are in tokens after cleaning.}
+\label{tab:data}
+\begin{tabular}{lrrrrr}
+  \toprule
+  \textbf{Class} & \textbf{Messages} & \textbf{Share} & \textbf{Mean length} & \textbf{Median length} & \textbf{Max length} \\
+  \midrule
+  Ham  & 4{,}827 & 86.6\% & 14.4 & 11 & 189 \\
+  Spam & 747     & 13.4\% & 25.3 & 27 & 39 \\
+  \midrule
+  \multicolumn{6}{l}{$n=5{,}574$ messages, 2 fields; 403 exact duplicate texts (5{,}171 unique)} \\
+  \bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Preprocessing and Test Inputs}
+\label{sec:preprocessing}
+Every step is in code (\texttt{src/methods.py}); no rows are removed.
+\begin{enumerate}[nosep,leftmargin=1.6em]
+\item \textbf{Cleaning.} Lower-case the text, delete apostrophes (\emph{don't} $\to$ \emph{dont}), replace every
+other character outside a--z and 0--9 by a space, and split into tokens. \res{realEmpty} messages contain no
+tokens; they are kept and classified by the prior alone. \Cref{sec:q1} tests each of these choices.
+\item \textbf{Split.} 80/20, stratified by class, seed 0: \res{realTrain} training messages (\res{realShareTr}\% spam)
+and \res{realTest} test messages (\res{realShareTe}\% spam). Sensitivity results use 20 such splits (seeds 0--19).
+\item \textbf{Vocabulary and counts.} The vocabulary $\V$ is built from the training messages only
+($\Vs=\res{realV}$); test words outside $\V$ are dropped. Each message becomes a count vector, and stacking them
+gives the document--term matrix $X\in\mathbb N^{n\times\Vs}$. Only \res{realNNZ} of its 34.9 million entries
+(0.18\%) are non-zero, so $X$ is stored in compressed sparse row (CSR) format: \res{realMemSparse}\,MB instead of
+\res{realMemDense}\,MB.
+\item \textbf{Test scenarios.} Besides the main split we test (i) a de-duplicated data set (duplicates removed
+\emph{before} splitting), (ii) simulated data where every assumption holds, (iii) a stress test in which the two
+classes are made gradually identical, and (iv) small training sets of 20 to 2{,}000 messages (\cref{sec:q4}).
+\end{enumerate}
+
+\subsection{Exploratory Analysis}
+\label{sec:eda}
+\Cref{fig:eda} shows the two features of the data that matter most for the model. Spam messages are
+longer than ham (median 27 tokens against 11) and much less variable (\cref{fig:eda-len}). The model does
+not use length directly (assumption A5), so it ignores this information. The most frequent
+words (\cref{fig:eda-words}) already separate the classes: ham is dominated by personal words
+(\emph{i}, \emph{you}, \emph{me}), spam by \emph{call}, \emph{free}, \emph{txt} and numbers. We found two
+data-quality issues. First, 403 messages (7.2\%) are exact copies of another message, and spam is copied more
+often than ham; copies that fall on both sides of the split could inflate test scores (\cref{sec:main-results}).
+Second, the collection replaces names and numbers in personal messages by the HTML code \texttt{\&lt;\#\&gt;},
+which leaves the tokens \emph{lt} and \emph{gt} after cleaning (\cref{sec:q3}).
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.44\linewidth}\centering
+\includegraphics[width=\linewidth]{data_length_by_class.png}
+\caption{Tokens per message by class.}\label{fig:eda-len}\end{subfigure}\hfill
+\begin{subfigure}[b]{0.54\linewidth}\centering
+\includegraphics[width=\linewidth]{data_top_words.png}
+\caption{Fifteen most frequent words, as $n_{w,c}/N_c$.}\label{fig:eda-words}\end{subfigure}
+\caption{Exploratory analysis. Spam is longer and less variable in length than ham, and the most frequent
+words already differ between the classes.}
+\label{fig:eda}
+\end{figure}
+
+%% =====================================================================
+%%  3 BACKGROUND
+%% =====================================================================
+\section{Background and Related Work}
+\label{sec:background}
+\rubric{Background \& Related Work}{5}
+\textbf{Naive Bayes for spam.} \citet{sahami1998} applied a Bayesian classifier to junk e-mail and showed
+that word probabilities combined by Bayes' rule filter spam effectively. \citet{mccallum1998} compared the
+Bernoulli event model (does a word occur?) with the multinomial model (how often?) and found the multinomial
+model generally better on larger vocabularies; \citet{metsis2006} compared Naive Bayes variants for spam
+specifically. The SMS collection was introduced by \citet{almeida2011}; a textbook treatment is \citet[ch.~13]{manning2008}.
+
+\textbf{Why it works although its assumption is false.} Words are not conditionally independent.
+\citet{domingos1997} and \citet{lewis1998} explained why the classifier can still decide well: the
+decision depends only on which class has the larger score, not on the probability being right.
+\citet{rennie2003} proposed corrections for text, and \citet{niculescu2005} showed that Naive Bayes pushes
+probabilities towards 0 and 1, which motivates calibration by Platt scaling \citep{platt1999} or isotonic
+regression \citep{zadrozny2002}, judged with reliability diagrams \citep{degroot1983}, the expected
+calibration error \citep{naeini2015,guo2017} and the Brier score \citep{brier1950}.
+
+\textbf{Generative versus discriminative.} \citet{ng2002} compared Naive Bayes with logistic regression, its
+discriminative counterpart. Both give a linear rule; their result that the generative model reaches its (higher) asymptotic error
+with far fewer examples is what \cref{sec:q4} tests. ROC analysis follows \citet{fawcett2006} and \citet{hanley1982}.
+
+\textbf{Our approach.} Most spam studies report the accuracy of an existing classifier. We instead derive,
+implement and verify each formula, and we test the main assumption with an estimator whose expected value we prove. For uncertainty we use the Wilson interval \citep{wilson1927}, which
+\citet{brown2001} recommend over the normal (Wald) interval near 0 and 1, where precision and recall lie.
+NumPy \citep{harris2020numpy} and SciPy \citep{virtanen2020scipy} provide arrays and sparse storage;
+scikit-learn \citep{pedregosa2011sklearn} is used only as a check and for the comparison models.
+
+%% =====================================================================
+%%  4 METHODOLOGY
+%% =====================================================================
+\section{Methodology and Design}
+\label{sec:methods}
+
+\subsection{Formulation and Model}
+\label{sec:formulation}
+\rubric{Mathematical Formulation / System Model / Problem Formulation \& Data Structures}{5}
+\textbf{Notation.} Scalars are italic, vectors bold lowercase, matrices upright capitals.
+\Cref{tab:notation} defines every symbol. A message is represented by its count vector
+$\bx\in\mathbb N^{\Vs}$, where $x_w$ is the number of times word $w$ occurs; word order is discarded.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Notation.}
+\label{tab:notation}
+\begin{tabularx}{\linewidth}{lXl}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Dimension} \\
+\midrule
+$n,\ m$ & numbers of training and test messages & scalars \\
+$\V,\ \Vs$ & vocabulary (training words) and its size & set; scalar \\
+$X$ & document--term count matrix; $x_{dw}$ = count of word $w$ in message $d$ & $n\times\Vs$ \\
+$y_d$, $Y$ & label of message $d$ ($0$ ham, $1$ spam); one-hot labels, $Y_{dc}=\mathbf 1\{y_d=c\}$ & scalar; $n\times 2$ \\
+$n_{w,c}$, $C$ & count of word $w$ in class-$c$ training messages; $C_{cw}=n_{w,c}$ & scalar; $2\times\Vs$ \\
+$N_c$, $n_c$ & tokens in class $c$, $N_c=\sum_w n_{w,c}$; number of class-$c$ messages & scalars \\
+$\theta_{w\mid c}$, $\Theta$ & $P(w\mid c)$, probability that a class-$c$ token is $w$; matrix of all $\theta_{w\mid c}$ & scalar; $2\times\Vs$ \\
+$\pi_c$ & prior $P(c)$ & scalar \\
+$\alpha$ & smoothing pseudo-count ($\alpha=1$: Laplace) & scalar \\
+$S$ & class log-scores of the test messages & $m\times2$ \\
+$\bw$, $b$, $s$ & weights, bias and log-odds $s=\bw^\top\bx+b$ of the equivalent linear rule & $\Vs$; scalars \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{The posterior.} By Bayes' theorem, $P(c\mid\bx)=P(\bx\mid c)P(c)/P(\bx)$. If the tokens
+$w_1,\dots,w_L$ of a message are independent given the class (A1), the likelihood factorises:
+\begin{equation}
+P(c\mid w_1,\dots,w_L)\;\propto\;\pi_c\prod_{j=1}^{L}\theta_{w_j\mid c}\;=\;\pi_c\prod_{w\in\V}\theta_{w\mid c}^{\,x_w}.
+\label{eq:posterior}
+\end{equation}
+$P(\bx)$ is the same for both classes; it only makes the two posteriors sum to one.
+
+\textbf{The linear rule.} Taking logarithms gives the class log-score
+$s_c(\bx)=\log\pi_c+\sum_w x_w\log\theta_{w\mid c}$, linear in the counts. For all test messages at once,
+\begin{equation}
+S=X_{\text{test}}\,(\log\Theta)^\top+\mathbf 1\,(\log\vect\pi)^\top\in\R^{m\times2}.
+\label{eq:scores}
+\end{equation}
+Predicting spam when $s_1>s_0$ is equivalent to
+\begin{equation}
+s=\bw^\top\bx+b>0,\qquad \bw=\log\vect\theta_{\text{spam}}-\log\vect\theta_{\text{ham}},\qquad b=\log\frac{\pi_{\text{spam}}}{\pi_{\text{ham}}},
+\label{eq:linear}
+\end{equation}
+so the decision boundary is a hyperplane in word-count space. Each weight $w_j$ is a log-likelihood ratio:
+one extra occurrence of word $j$ multiplies the spam-to-ham odds by $e^{w_j}$, and the posterior is
+$P(\text{spam}\mid\bx)=\sigma(s)=1/(1+e^{-s})$.
+
+\textbf{Data structures.} $X$ is a CSR sparse matrix (row pointers, column indices, values), because only
+0.18\% of entries are non-zero and both products in \cref{alg:nb} cost time proportional to the non-zeros.
+$\Theta$, $C$ and $\bw$ are dense, since they have only $2\Vs$ entries. The vocabulary is a hash map from word
+to column, giving $\bigO(1)$ lookup per token.
+
+\subsection{Assumptions and Design Decisions}
+\label{sec:assumptions}
+\rubric{Assumptions \& Justification / Design Decisions}{5}
+\Cref{tab:assump} lists the assumptions, what fails in the mathematics if each is false, and how we check
+it. Every check is run first on simulated data, where the assumption holds by construction, so that a
+``pass'' can be recognised.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Assumptions of the method, their consequences and our checks.}
+\label{tab:assump}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Assumption} & \textbf{If it fails} & \textbf{Check (result)} \\
+\midrule
+A1 Tokens conditionally independent given the class & Correlated words counted as separate evidence; $|s|$ too large, posteriors too extreme & Token-pair ratio (\cref{prop:pairs}); calibration (\cref{sec:q5}). \emph{Fails for phrase pairs.} \\
+A2 Bag of words & Word order and structure lost & Read the errors. \emph{Fails for chatty spam.} \\
+A3 Messages i.i.d. & MLE and Wilson intervals need independent trials; duplicates inflate scores & Refit without duplicates. \emph{Holds in practice.} \\
+A4 Train and test from one distribution & Estimates do not describe test data & Stratified split. \emph{Holds by design.} \\
+A5 Length carries no class information & Length signal ignored & Recall by length. \emph{Fails mildly.} \\
+A6 Closed vocabulary & Unseen test words dropped & Out-of-vocabulary share: 6\% (\res{realOOV}). \\
+A7 Labels correct & Biased counts and metrics & Read the most confident errors. \emph{Mostly holds.} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Design decisions.} (i) \emph{From scratch, not a library}, because the course asks for the
+mathematics, and a library would hide the steps we want to verify; scikit-learn is kept as an independent
+check. (ii) \emph{Log domain}, because the direct product underflows (\cref{sec:q2}). (iii) \emph{Sparse
+storage}, because a dense $X$ would need \res{realMemDense}\,MB for no benefit. (iv) \emph{One function per
+algorithm step}, named after the equation it computes, so that code and report can be compared line by line.
+(v) \emph{All parameters in one file} (\texttt{src/config.py}), and \emph{every number in this report written
+by a script} into \texttt{docs/*\_results.tex}, so that text and code cannot disagree.
+
+\subsection{Program Design}
+\label{sec:design}
+\rubric{Program Design (software / system projects)}{5}
+\Cref{fig:design} shows the module structure. \texttt{config.py} holds every parameter;
+\texttt{download\_data.py} fetches and checks the data set; \texttt{load\_data.py} reads it and makes the
+stratified split; \texttt{methods.py} contains the algorithm, one function per step
+(\texttt{my\_count\_matrix}, \texttt{my\_nb\_fit}, \texttt{my\_scores}, \texttt{my\_posterior},
+\texttt{my\_auc}, \texttt{my\_platt}, \ldots) and imports nothing but NumPy and SciPy's sparse format. The
+experiment scripts call \texttt{methods.py} and write figures plus a \texttt{*\_results.tex} file that this
+report reads. \texttt{tests/test\_methods.py} runs 18 automated checks, and \texttt{demo.py} classifies
+messages typed by the user.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.55cm and 0.6cm,
+  box/.style={draw, rounded corners, fill=blue!6, minimum width=2.5cm, minimum height=0.8cm, align=center, font=\footnotesize},
+  core/.style={box, fill=orange!15, minimum width=3.2cm},
+  outb/.style={box, fill=green!8},
+  arr/.style={-{Stealth[length=2mm]}, thick}]
+  \node[box] (cfg) {\texttt{config.py}\\parameters};
+  \node[box, below=of cfg] (dl) {\texttt{download\_data.py}};
+  \node[box, below=of dl] (ld) {\texttt{load\_data.py}\\read, split};
+  \node[core, right=1.3cm of dl] (m) {\texttt{methods.py}\\from-scratch NB, ROC,\\Platt, metrics};
+  \node[box, right=1.3cm of m, yshift=1.35cm] (e1) {\texttt{small\_example.py}\\\texttt{hand\_example.py}};
+  \node[box, below=0.25cm of e1] (e2) {\texttt{check\_simulation.py}};
+  \node[box, below=0.25cm of e2] (e3) {\texttt{run\_real.py}};
+  \node[box, below=0.25cm of e3] (e4) {\texttt{report\_questions.py}\\\texttt{sensitivity.py}};
+  \node[outb, right=0.9cm of e2, yshift=-0.35cm] (res) {\texttt{docs/*\_results.tex}\\\texttt{figures/*.png}};
+  \node[outb, below=0.6cm of res] (rep) {this report};
+  \node[box, below=of m, yshift=-0.4cm] (t) {\texttt{tests/}\\18 checks};
+  \node[box, below=of ld] (demo) {\texttt{demo.py}};
+  \draw[arr] (dl) -- (ld);
+  \draw[arr] (cfg) -| ([xshift=-0.3cm]m.north);
+  \draw[arr] (ld) -- (m);
+  \draw[arr] (m) -- (e1.west); \draw[arr] (m) -- (e2.west); \draw[arr] (m) -- (e3.west); \draw[arr] (m) -- (e4.west);
+  \draw[arr] (e1.east) -- (res); \draw[arr] (e2.east) -- (res); \draw[arr] (e3.east) -- (res); \draw[arr] (e4.east) -- (res);
+  \draw[arr] (res) -- (rep);
+  \draw[arr] (m) -- (t);
+  \draw[arr] (m) -- (demo);
+\end{tikzpicture}
+\caption{Module structure. Arrows show which module uses which; every experiment script uses the same
+from-scratch functions in \texttt{methods.py} and writes the numbers that this report reads.}
+\label{fig:design}
+\end{figure}
+
+\subsection{Algorithm and Pseudo-code}
+\label{sec:algorithm}
+\rubric{Algorithm Description / Core Logic / Pseudo-code}{5}
+\Cref{alg:nb} gives the procedure. Training (lines 3--6) and prediction (line 7) are matrix products:
+$C=Y^\top X$ adds up the count rows of each class, because row $c$ of $Y^\top$ selects the class-$c$ messages.
+There is no iteration and no linear system to solve.
+
+\textbf{Estimation.} The log-likelihood of class $c$ is $\ell(\vect\theta_c)=\text{const}+\sum_w n_{w,c}\log\theta_{w\mid c}$.
+Maximising it subject to $\sum_w\theta_{w\mid c}=1$ with a Lagrange multiplier gives
+\begin{equation}
+\hat\theta_{w\mid c}=\frac{n_{w,c}}{N_c},\qquad \hat\pi_c=\frac{n_c}{n}
+\label{eq:mle}
+\end{equation}
+(proof in \cref{app:proofs}). If a word never occurs in class $c$, $\hat\theta_{w\mid c}=0$ and one
+occurrence of $w$ makes $P(c\mid\bx)=0$ whatever the other words say. Adding $\alpha$ pseudo-counts gives
+\begin{equation}
+\tilde\theta_{w\mid c}=\frac{n_{w,c}+\alpha}{N_c+\alpha\Vs},
+\label{eq:laplace}
+\end{equation}
+which with $\alpha=1$ is exactly the posterior mean of $\vect\theta_c$ under a uniform Dirichlet prior,
+because the Dirichlet is conjugate to the multinomial. So Laplace smoothing has a Bayesian justification.
+Posteriors are recovered from the log-scores with the log-sum-exp identity
+\begin{equation}
+P(c\mid\bx)=\exp\Big(s_c-M-\log\sum_k e^{s_k-M}\Big),\qquad M=\max_k s_k,
+\label{eq:lse}
+\end{equation}
+in which every exponent is at most zero and the largest term equals one, so nothing can underflow or overflow.
+
+\begin{algorithm}[H]
+\caption{Multinomial Naive Bayes, trained and evaluated from scratch}
+\label{alg:nb}
+\begin{algorithmic}[1]
+\Require messages with labels $y\in\{0,1\}^{n+m}$, smoothing $\alpha=1$, seed $0$
+\Ensure predictions $\hat y$, posteriors $P(\text{spam}\mid\bx)$, precision, recall with 95\% Wilson intervals, AUC
+\State Split 80/20, stratified by class; tokenise; $\V\gets$ words of the training messages
+\State $X\in\mathbb N^{n\times\Vs}$, $X_{\text{test}}\in\mathbb N^{m\times\Vs}$ $\gets$ count matrices over $\V$ \Comment{sparse CSR}
+\State $C\gets Y^\top X$ \Comment{class--word counts, $2\times\Vs$}
+\State $\mathbf N\gets C\mathbf 1$ \Comment{tokens per class}
+\State $\log\Theta\gets\log(C+\alpha)-\log(\mathbf N+\alpha\Vs)$ \Comment{\cref{eq:laplace}}
+\State $\log\vect\pi\gets\log(Y^\top\mathbf 1/n)$ \Comment{\cref{eq:mle}}
+\State $S\gets X_{\text{test}}(\log\Theta)^\top+\mathbf 1(\log\vect\pi)^\top$ \Comment{\cref{eq:scores}, $m\times2$}
+\State $\hat y_d\gets\argmax_c S_{dc}$;\quad $P\gets\exp\big(S-\mathrm{LSE}(S)\big)$ row-wise \Comment{\cref{eq:lse}}
+\State $CM\gets Y_{\text{true}}^\top Y_{\text{pred}}$; precision $=\frac{TP}{TP+FP}$, recall $=\frac{TP}{TP+FN}$; Wilson intervals
+\State $s\gets S_{\cdot1}-S_{\cdot0}$; AUC $\gets$ rank statistic of $s$ \Comment{\cref{eq:auc}}
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Connection to Course Concepts}
+\rubric{Connection to Course Concepts}{5}
+\textbf{Linear algebra.} Messages are vectors and the corpus is a matrix $X$; training is the product $Y^\top X$
+and prediction the product $X(\log\Theta)^\top$; the classifier is a hyperplane $\bw^\top\bx+b=0$ whose normal
+vector is the difference of two log-probability vectors; the confusion matrix is the product
+$Y_{\text{true}}^\top Y_{\text{pred}}$; the independence test uses the Gram (co-occurrence) matrix $X^\top X$;
+Platt scaling solves a $2\times2$ Newton system $H\vect\beta=\vect g$ at each step; and sparsity decides how the
+matrix is stored and what the products cost.
+\textbf{Probability.} Conditional probability and Bayes' theorem give the posterior; conditional independence
+gives the factorisation; the multinomial distribution gives the likelihood; maximum likelihood with a Lagrange
+multiplier gives the estimates; Dirichlet--multinomial conjugacy justifies smoothing; covariance and linearity of
+expectation give \cref{prop:pairs}; the central limit theorem gives the Wilson interval; and calibration asks
+whether $P(y=1\mid\hat p=p)=p$, a statement about a conditional probability.
+
+We chose these tools because words are natural evidence for the class, training is just counting (no
+optimisation, unlike logistic regression), each assumption can be written down and tested, and the linear
+form lets us explain each decision word by word.
+
+\subsection{Implementation Details, Parameters and Complexity}
+\label{sec:params}
+\rubric{Implementation Details \& Parameters / Complexity Analysis}{5}
+The code is Python 3.12 with NumPy 2, SciPy (sparse storage only), pandas (file reading), matplotlib
+(figures) and scikit-learn 1.9 (checks, logistic regression, isotonic regression and the stop-word list).
+Built from scratch: tokeniser, vocabulary, count matrix, every Naive Bayes step, log-sum-exp, confusion
+matrix, precision, recall, Wilson interval, the token-pair test, ROC curve, AUC, Platt scaling (Newton's
+method), ECE, Brier score and log loss. Every parameter is set once in \texttt{src/config.py}
+(\cref{tab:params}).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Parameters used in all experiments and how they were chosen.}
+\label{tab:params}
+\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}p{4.3cm}X}
+  \toprule
+  \textbf{Parameter} & \textbf{Value} & \textbf{How it was chosen} \\
+  \midrule
+  Smoothing $\alpha$ & 1 & Laplace: posterior mean under a uniform Dirichlet prior. Not tuned; swept in \cref{sec:sensitivity} \\
+  Decision threshold $t$ & 0.5 & Predict the more probable class, $s>0$; swept in \cref{sec:sensitivity} \\
+  Test fraction, seed & 0.20, seed 0 & Standard 80/20 split, stratified to keep 13.4\% spam; fixed for reproducibility \\
+  Repeated splits & 20 (seeds 0--19) & Enough to see paired differences of about 0.005 in $F_1$ \\
+  Vocabulary & training words only & Keeps the test set out of the model \\
+  Tokeniser & lower-case, delete apostrophes, split on non-alphanumerics & Chosen in Iteration 2; confirmed by the ablation in \cref{sec:q1} \\
+  Logistic regression $C$ & \res{qFourC} (L2, liblinear) & 5-fold cross-validated AUC on the training set over $\{0.01,\dots,100\}$ \\
+  Calibration folds & 5 & Out-of-fold log-odds for fitting Platt and isotonic maps \\
+  Bootstrap resamples & 1{,}000 & 95\% percentile intervals for AUC and calibration metrics \citep{efron1993} \\
+  Reliability bins & 10, equal width & Standard choice \citep{guo2017}; counts are shown because many bins are small \\
+  ``Extreme'' posterior & beyond 0.999 or 0.001 & Simple, interpretable cut-off for overconfidence \\
+  Pair-test threshold & 20 expected pairs & Only pairs frequent enough for a stable ratio \\
+  \bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Complexity.} Let $\mathrm{nnz}(X)$ be the number of non-zero counts (\res{realNNZ} for the training set).
+Fitting is one pass over the non-zeros, $\bigO(\mathrm{nnz}(X)+\Vs)$ time and $\bigO(\Vs)$ extra space; prediction
+is $\bigO(\mathrm{nnz}(X_{\text{test}}))$; the AUC needs one sort, $\bigO(m\log m)$; and the pair test forms
+$X_c^\top X_c$ in $\bigO(\sum_d L_d^2)$ time but $\bigO(\Vs^2)$ memory. Logistic regression instead needs an
+iterative solver, each of whose iterations costs as much as a whole Naive Bayes fit (\cref{tab:complexity}, \cref{app:supp}).
+
+
+
+\subsection{Validation of the Method and Implementation}
+\label{sec:validation}
+\rubric{Validation of the Method / Implementation}{5}
+We checked the implementation in three independent ways, since each can catch a different kind of error.
+
+\textbf{Exact fractions.} On two hand-worked examples (\cref{app:hand}) the code reproduces every exact
+fraction: the largest difference from the hand-computed $\Theta$ is $\res{smThetaDiff}$, and from
+$P(\text{spam}\mid\text{``free call home''})=3993/6190$ it is $\res{smPostDiff}$.
+
+\textbf{Library comparison.} \Cref{tab:verify} compares our implementation with scikit-learn's
+\texttt{MultinomialNB}($\alpha=1$) on the same count matrix. Predictions agree on every message and all
+quantities agree to rounding level: the joint log-probabilities reach $|\res{realSMin}|$, so the largest
+difference $\res{realErrJoint}$ is a relative difference of $\res{realRelJoint}$, below one rounding unit
+($2.2\times10^{-16}$). Our AUC equals \texttt{roc\_auc\_score} exactly, and our ROC points, Platt fit, log loss
+and ECE pass their unit tests.
+
+\textbf{Known truth.} In simulation, \res{simWithin}\% of the 40 unsmoothed estimates lie within three
+standard errors of the true $\theta_{w\mid c}$, and the error falls at the theoretical rate $1/\sqrt n$
+(log--log slopes \res{simSlopeHam} for ham and \res{simSlopeSpam} for spam, \cref{fig:sim-err}). The simulation
+also found something the library check could not: smoothing moved the estimate for a rare ham word (true
+probability $\res{simRareTheta}$, seen \res{simRareCount} times) by $\res{simRareBias}$, more than its standard
+error $\res{simRareSE}$. This is the bias of the Dirichlet posterior mean towards $1/\Vs$. scikit-learn has the
+same bias, so it only shows up when the true values are known.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Verification against scikit-learn (same count matrix) and against known truth. Pass level for the library comparison: $10^{-10}$.}
+\label{tab:verify}
+\begin{tabular}{lll}
+\toprule
+\textbf{Quantity} & \textbf{Simulation ($n=2{,}000$)} & \textbf{Real data ($m=\res{realTest}$)} \\
+\midrule
+Matching predictions & \res{simMatch}\% & \res{realMatch}\% \\
+$\max|\log\hat\pi_{\text{ours}}-\log\hat\pi_{\text{lib}}|$ & $\res{simErrPrior}$ & $\res{realErrPrior}$ \\
+$\max|\log\Theta_{\text{ours}}-\log\Theta_{\text{lib}}|$ & $\res{simErrLik}$ & $\res{realErrLik}$ \\
+$\max|S_{\text{ours}}-S_{\text{lib}}|$ (joint log-probability) & $\res{simErrJoint}$ & $\res{realErrJoint}$ \\
+$\max|P(c\mid\bx)_{\text{ours}}-P(c\mid\bx)_{\text{lib}}|$ & $\res{simErrPost}$ & $\res{realErrPost}$ \\
+Confusion matrix vs.\ \texttt{sklearn.metrics} & -- & difference $\res{realCMDiff}$ \\
+$|\text{AUC}_{\text{ours}}-\text{AUC}_{\text{lib}}|$ & -- & $\res{qFourAucChk}$ \\
+\midrule
+Unsmoothed estimates within 3 SE of the truth & \res{simWithin}\% of 40 & -- \\
+Error-vs-$n$ log--log slope (theory $-0.5$) & \res{simSlopeHam} (ham), \res{simSlopeSpam} (spam) & -- \\
+Median token-pair ratio (theory 1) & \res{simPairMedianHam} (ham), \res{simPairMedianSpam} (spam) & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% =====================================================================
+%%  5 RESULTS
+%% =====================================================================
+\section{Results and Analysis}
+\label{sec:results}
+
+\subsection{Experimental Setup, Metrics and Baselines}
+\rubric{Evaluation Metrics \& Baselines / Test Scenarios / Algorithm Comparison}{5}
+\textbf{Metrics.} With spam as the positive class, precision $=TP/(TP+FP)$ and recall $=TP/(TP+FN)$ are the
+conditional probabilities $P(\text{spam}\mid\text{flagged})$ and $P(\text{flagged}\mid\text{spam})$; Bayes'
+theorem links them through the base rate, which is why accuracy misleads at 13\% spam. Each gets a 95\%
+Wilson interval, obtained by solving $|\hat p-p|\le z\sqrt{p(1-p)/N}$ for $p$:
+\begin{equation}
+\frac{\hat p+\frac{z^2}{2N}}{1+\frac{z^2}{N}}\;\pm\;\frac{z}{1+\frac{z^2}{N}}\sqrt{\frac{\hat p(1-\hat p)}{N}+\frac{z^2}{4N^2}},\qquad z=1.96.
+\label{eq:wilson}
+\end{equation}
+$F_1$ is the harmonic mean of the two. Threshold-free ranking quality is measured by the AUC,
+\begin{equation}
+\text{AUC}=P(s_{\text{spam}}>s_{\text{ham}})+\tfrac12P(s_{\text{spam}}=s_{\text{ham}})
+=\frac{\sum_{d:\,y_d=1}\operatorname{rank}(s_d)-\frac{n_1(n_1+1)}{2}}{n_1n_0},
+\label{eq:auc}
+\end{equation}
+for a random spam and a random ham message \citep{hanley1982}. The quality of the probabilities is measured by
+the log loss $-\frac1m\sum[y\log p+(1-y)\log(1-p)]$, the Brier score $\frac1m\sum(p-y)^2$ \citep{brier1950} and
+the expected calibration error $\text{ECE}=\sum_k\frac{m_k}{m}|\bar p_k-\bar y_k|$ over ten probability bins
+\citep{naeini2015}.
+
+\textbf{Baselines and scenarios.} (i) Always predicting ham, the trivial baseline at 86.6\% accuracy;
+(ii) scikit-learn's \texttt{MultinomialNB}, an identical model, for verification; (iii) L2-regularised logistic
+regression on the same count features, a different (discriminative) method. Scenarios: the seed-0 split,
+20 repeated splits, de-duplicated data, simulation with known truth, a stress test with converging classes, and
+small training sets (\cref{sec:q4}).
+
+\subsection{Main Results}
+\label{sec:main-results}
+\rubric{Results Presentation}{5}
+\Cref{tab:perf} reports the test-set results. Naive Bayes flags \res{realTP}${}+{}$\res{realFP} messages, of which
+\res{realTP} are spam (precision \res{realPrec}). It catches \res{realTP} of the \res{realTP}${}+{}$\res{realFN} spam
+messages (recall \res{realRec}) and wrongly flags only \res{realFP} of \res{realTN}${}+{}$\res{realFP} genuine messages.
+The always-ham baseline reaches accuracy \res{realBase} but catches no spam. \res{realLeak} test messages also
+occur word for word in training; removing all duplicates before splitting changes precision and recall by less
+than 0.01, so leakage does not drive the result (A3). Logistic regression makes no false alarms on this split and
+the same number of misses (\res{qFourFNLR}); its advantage in AUC is small (\cref{sec:q4}).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Test-set performance (seed-0 split). Intervals are 95\% Wilson intervals (\cref{eq:wilson}).}
+\label{tab:perf}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Model / test set} & \textbf{TN} & \textbf{FP} & \textbf{FN} & \textbf{TP} & \textbf{Precision} & \textbf{Recall} & \textbf{AUC} \\
+\midrule
+Always ham (baseline) & 965 & 0 & 149 & 0 & undefined & 0.000 & 0.5 \\
+Naive Bayes (\res{realTest}) & \res{realTN} & \res{realFP} & \res{realFN} & \res{realTP} & \res{realPrec} & \res{realRec} & \res{qFourAucNB} \\
+\quad 95\% Wilson interval & & & & & \res{realPrecCI} & \res{realRecCI} & \\
+Naive Bayes, duplicates removed (\res{dedupTest}) & \res{dedupTN} & \res{dedupFP} & \res{dedupFN} & \res{dedupTP} & \res{dedupPrec} & \res{dedupRec} & -- \\
+\quad 95\% Wilson interval & & & & & \res{dedupPrecCI} & \res{dedupRecCI} & \\
+Logistic regression, same features & 965 & \res{qFourFPLR} & \res{qFourFNLR} & 135 & \res{qFourPrecLR} & \res{qFourRecLR} & \res{qFourAucLR} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{What the model learned.} Because the rule is linear (\cref{eq:linear}), every word has a readable
+weight (\cref{fig:weights}). The strongest spam evidence is \res{realTopSpam}: one occurrence of
+\res{realTopSpamWord} multiplies the spam-to-ham odds by $e^{\res{realTopSpamW}}\approx270$. The strongest ham
+evidence is \res{realTopHam}, led by the placeholder artifacts \emph{gt} and \emph{lt}. The bias
+$b=\res{realB}$ means a message with no informative words is classified as ham, at exactly the prior 0.134.
+\Cref{sec:q3} examines these words in detail.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.66\linewidth]{real_top_weights.png}
+\caption{Words with the most negative (ham) and most positive (spam) weights
+$w_j=\log\theta_{j\mid\text{spam}}-\log\theta_{j\mid\text{ham}}$ among words seen at least ten times in training.}
+\label{fig:weights}
+\end{figure}
+
+\textbf{Testing conditional independence.} To test A1 we compare how often two different token positions of a
+class-$c$ message hold words $w_1$ and $w_2$ with the independence prediction $\theta_{w_1\mid c}\theta_{w_2\mid c}$.
+\begin{proposition}\label{prop:pairs}
+Under A1, for a class-$c$ message of length $L$ and words $w_1\ne w_2$,
+$\E[x_{w_1}x_{w_2}\mid L,c]=L(L-1)\,\theta_{w_1\mid c}\theta_{w_2\mid c}$. Hence
+\begin{equation}
+\hat P(w_1,w_2\mid c)=\frac{\sum_{d:\,y_d=c}x_{dw_1}x_{dw_2}}{\sum_{d:\,y_d=c}L_d(L_d-1)}=\frac{(X_c^\top X_c)_{w_1w_2}}{\sum_dL_d(L_d-1)}
+\label{eq:pairs}
+\end{equation}
+estimates $\theta_{w_1\mid c}\theta_{w_2\mid c}$, and the ratio $\hat P(w_1,w_2\mid c)/(\hat\theta_{w_1\mid c}\hat\theta_{w_2\mid c})$ tends to 1.
+\end{proposition}
+The proof (\cref{app:proofs}) uses $\Cov(x_{w_1},x_{w_2})=-L\theta_{w_1}\theta_{w_2}$ for multinomial counts. The
+simpler test ``do both words appear?'' would not give one even under independence, because a fixed length makes
+presence events dependent. In simulation the median ratio is \res{simPairMedianHam} (ham) and \res{simPairMedianSpam}
+(spam). On real data (\cref{tab:pairs}) phrase-like pairs are strongly dependent: \emph{claim} and \emph{prize}
+co-occur about four times more often than independence predicts, while \emph{free} and \emph{call} are nearly
+independent. Over the frequent pairs the median ratio is \res{realPairMedianSpam} in spam (\res{realPairCountSpam}
+pairs) and \res{realPairMedianHam} in ham (\res{realPairCountHam} pairs), with \res{realPairShareTwoSpam} and
+\res{realPairShareTwoHam} of pairs above two. So most pairs are close to independent, but a smaller group of
+phrase pairs is not.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Token-pair ratios on the training messages. A ratio of 1 means the pair behaves as A1 assumes.}
+\label{tab:pairs}
+\begin{tabular}{llccc}
+\toprule
+\textbf{Class} & \textbf{Words} & $\hat P(w_1,w_2\mid c)$ & $\hat\theta_{w_1\mid c}\hat\theta_{w_2\mid c}$ & \textbf{Ratio} \\
+\midrule
+\res{realPairRows} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Interpretation of Results}
+\label{sec:interpretation}
+\rubric{Interpretation of Results}{5}
+\begin{description}[nosep,leftmargin=3em,style=nextline]
+  \item[RQ1] \textbf{Yes.} The implementation matches exact fractions to $\res{smPostDiff}$, agrees with
+  scikit-learn on \res{realMatch}\% of predictions with log-probabilities within $\res{realErrJoint}$ (below one
+  rounding unit in relative terms), and recovers known parameters at the theoretical $1/\sqrt n$ rate
+  (\cref{tab:verify}). The simulation also exposed the bias of Laplace smoothing for rare words, as the
+  Dirichlet-posterior derivation predicts.
+  \item[RQ2] \textbf{Well, though recall is lower than precision.} Precision is \res{realPrec} \res{realPrecCI} and recall
+  \res{realRec} \res{realRecCI}, against a baseline that catches nothing; the result survives de-duplication
+  (\cref{tab:perf}). Logistic regression ranks slightly better on the full training set (AUC
+  \res{qFourAucLR} vs.\ \res{qFourAucNB}, difference \res{qFourAucDiff}, bootstrap 95\% CI \res{qFourAucCI}),
+  but Naive Bayes ranks better with 20 training messages and has the higher $F_1$ at the default threshold up
+  to 2{,}000 messages (\cref{sec:q4}). The \res{realFN} missed spam messages are mostly
+  conversational spam that a bag of words cannot recognise (A2).
+  \item[RQ3] \textbf{Independence fails for phrase pairs. This hurts the probabilities but not the decisions.}
+  The pair ratio reaches about 4 for \emph{claim}/\emph{prize} (\cref{tab:pairs}). Double-counting such words
+  inflates $|s|$: \res{realExtreme} of test posteriors are beyond 0.999 or 0.001, against \res{simExtreme} in
+  simulation where A1 holds. The decision depends only on the \emph{sign} of $s$ and remains accurate, but the
+  probability depends on its \emph{size}. Platt scaling estimates the log-odds to be \res{qFivePlattInv} times too
+  large, and isotonic calibration reduces the log loss from \res{qFiveLLRaw} to \res{qFiveLLIso} (\cref{sec:q5}).
+\end{description}
+\textbf{Error analysis.} We read all \res{realNErr} misclassified test messages (\texttt{figures/real\_errors.txt}).
+About half of the missed spam is written like a personal message (``Hi babe its Chloe, how r u?''); what marks it
+as spam is the structure, a chatty opening followed by a premium-rate sign-off (A2). Spam sign-offs are often typed
+without spaces, producing one-off tokens that are dropped (A6). Most false alarms use promotional words in a
+personal sense (``free download'', ``missed calls''). Recall is \res{realRecShort} on short spam (fewer than 20
+tokens, $n=\res{realNShort}$) against \res{realRecLong} on longer spam, because a short message adds little evidence
+and the negative bias then wins (A5).
+
+\subsection{Limitations, Sensitivity and Applicability}
+\label{sec:sensitivity}
+\rubric{Limitations \& Sensitivity / Scalability / Real-World Applicability}{5}
+\textbf{Smoothing $\alpha$.} \Cref{fig:sensitivity-alpha} and \cref{tab:alpha} sweep $\alpha$ over 20 splits.
+Results are flat for $\alpha\le1$ ($F_1$ \res{sensFA}--\res{sensFB}), best at $\alpha=\res{sensBestAlpha}$, and
+collapse for large $\alpha$: at $\alpha=10$ recall falls to \res{sensRD}. The reason is that
+\cref{eq:laplace} adds $\alpha\Vs$ pseudo-tokens to each class. With $\Vs=\res{realV}$ this is
+$7{,}818/(15{,}157+7{,}818)=34\%$ of the spam distribution at $\alpha=1$ but only $12\%$ of the ham distribution,
+because ham has more tokens ($N_{\text{ham}}=\res{realNHam}$, $N_{\text{spam}}=\res{realNSpam}$). Large $\alpha$
+therefore flattens spam's word distribution more, shrinking the spam weights, so fewer messages cross the
+threshold: precision rises and recall falls. Our default $\alpha=1$ is within $0.006$ of the best $F_1$ and
+was not tuned on test data.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\linewidth]{sensitivity.png}
+\caption{Sensitivity to the smoothing pseudo-count $\alpha$ (mean $\pm$ 1 sd over 20 splits; dotted line: $\alpha=1$).
+Left: precision rises and recall falls as $\alpha$ grows. Right: the test log loss is lowest near $\alpha=0.3$.}
+\label{fig:sensitivity-alpha}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\begin{minipage}[t]{0.56\linewidth}\centering
+\captionof{table}{$\alpha$ sweep, mean over 20 splits.}\label{tab:alpha}
+\begin{tabular}{rccccc}
+\toprule
+$\alpha$ & \textbf{P} & \textbf{R} & $F_1\pm$ sd & \textbf{AUC} & \textbf{Log loss} \\
+\midrule
+\res{sensAlphaRows} \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.42\linewidth}\centering
+\captionof{table}{Threshold $t$ (seed-0 split).}\label{tab:thr}
+\begin{tabular}{rcccc}
+\toprule
+$t$ & $\log\frac{t}{1-t}$ & \textbf{P} & \textbf{R} & \textbf{Changed} \\
+\midrule
+\res{sensThrRows} \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{table}
+
+\textbf{Decision threshold.} Predicting spam when $P(\text{spam}\mid\bx)>t$ is the same as $s>\log\frac{t}{1-t}$,
+so $t$ only shifts the hyperplane (\cref{tab:thr}). Because the posteriors are so extreme, only \res{sensMid} of
+\res{realTest} test messages (\res{sensMidPct}\%) lie between 0.1 and 0.9, and moving $t$ from 0.3 to 0.7 changes
+5 decisions. So the threshold matters little here, which follows from the overconfidence found in RQ3.
+
+\textbf{Other sensitivities.} Changing one preprocessing step changes $F_1$ by at most \res{ablWsAbs}
+(\cref{sec:q1}). The parameter error falls as $1/\sqrt n$ (\cref{fig:sim-err}). When the two word distributions
+are made similar (\cref{fig:sim-stress}), recall falls from \res{stressRecZero} to \res{stressRecHalf} at mixing
+$0.5$ and \res{stressRecNine} at $0.9$.
+
+
+\textbf{Limitations.}
+\begin{itemize}[nosep]
+  \item \emph{Conditional independence (A1)}: raw probabilities are overconfident and should be read as a ranking
+  unless calibrated (\cref{sec:q5}).
+  \item \emph{Bag of words (A2)}: structure and word order are invisible, so conversational spam is missed.
+  \item \emph{One older corpus}: 5{,}574 messages from around 2011, mostly UK; many top spam words are UK
+  premium-rate artifacts (\cref{sec:q3}). Results may not carry over to today's link- and app-based spam.
+  \item \emph{Small test set}: 149 spam messages give recall intervals about $\pm0.05$ wide and noisy reliability diagrams.
+  \item \emph{Closed vocabulary (A6)}: 6\% of test tokens are unseen and dropped.
+\end{itemize}
+\textbf{Applicability.} Training on 4{,}460 messages takes about a millisecond and prediction is one sparse
+matrix product, so the method scales to an operator's message volume. A deployment would need periodic
+retraining as spam wording drifts, a calibrated threshold chosen from the cost of a lost genuine message, and
+features beyond words (links, sender, length).
+
+%% =====================================================================
+%%  6 ASSIGNED REPORT QUESTIONS
+%% =====================================================================
+\section{Answers to the Assigned Report Questions}
+\label{sec:questions}
+
+\subsection[Question 1]{Question 1: Preprocessing pipeline and ablation}
+\label{sec:q1}
+\textbf{Question.} \emph{Describe your text preprocessing pipeline (tokenization, lowercasing, stop words,
+stemming, n-grams). Which step changed classification performance the most? Show an ablation.}
+
+\textbf{Answer.} \emph{How punctuation is handled in tokenisation changed performance the most:} keeping
+punctuation attached to words (a plain whitespace split) lowers $F_1$ by \res{ablWsAbs} and worsens it on 19 of 20
+splits. Lower-casing and keeping digit tokens are the next most important steps (each worth \res{ablNolowerAbs}).
+Stop-word removal, stemming and bigrams change $F_1$ by less than its paired standard error.
+
+\textbf{Pipeline.} Our baseline (\cref{sec:preprocessing}) lower-cases, deletes apostrophes, replaces every other
+non-alphanumeric character by a space and splits; it keeps stop words, does no stemming and uses unigrams only.
+
+\textbf{Ablation design.} Each variant changes \emph{one} step of the baseline. For each, we rebuild the vocabulary and
+count matrix and refit Naive Bayes ($\alpha=1$) on the same 20 stratified splits, then report the paired difference
+in $F_1$ (mean $\pm$ standard error of the 20 differences) and on how many splits the variant was better or worse.
+Pairing removes the split-to-split variation (sd \res{ablBaseSd}), which is much larger than most of the effects.
+The light stemmer removes plural \emph{-s}/\emph{-es}/\emph{-ies} \citep{harman1991} and \emph{-ing}/\emph{-ed}/\emph{-ly};
+the stop-word list is scikit-learn's 318-word English list.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Preprocessing ablation: one step changed at a time, mean over 20 stratified splits. $\Delta F_1$ is the
+paired difference from the baseline ($\pm$ standard error); ``Better/worse'' counts splits.}
+\label{tab:ablation}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xrcccccc}
+\toprule
+\textbf{Variant} & $\Vs$ & \textbf{P} & \textbf{R} & $F_1$ & $\Delta F_1$ & \textbf{Better/worse} & \textbf{AUC} \\
+\midrule
+\res{ablRows} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\textbf{Interpretation} (\cref{tab:ablation}; per-split differences in \cref{fig:ablation}, \cref{app:supp}).
+\begin{itemize}[nosep]
+\item \emph{Tokenisation} matters most. A whitespace split turns \emph{FREE!}, \emph{free,} and \emph{free} into
+different tokens, so the vocabulary grows from 7{,}824 to 11{,}891 words (means over the splits) and the
+evidence for each word is split across variants that are each rarer. Recall falls from \res{ablBaseRec} to
+\res{ablWsRec}, because more test tokens are unseen.
+\item \emph{Lower-casing} matters for the same reason: spam is often in capitals (\emph{FREE}, \emph{URGENT}), and
+without lower-casing these become separate, rarer words.
+\item \emph{Digits} also matter. Dropping every token that contains a digit costs \res{ablNodigitAbs} in $F_1$ (worse on
+18 of 20 splits), but mapping every number to one token \texttt{\_num\_} costs nothing. What matters is
+whether a message contains a price or phone number, not the exact number (\cref{sec:q3}).
+\item \emph{Stop words, stemming and bigrams} change $F_1$ by at most \res{ablBigramAbs}, within noise. Stop-word
+removal does raise AUC from \res{ablBaseAuc} to \res{ablStopAuc}: frequent function words carry little class signal
+but, through their counts, add noise to the size of $s$. Bigrams raise precision (\res{ablBigramPrec}) and lower
+recall (\res{ablBigramRec}): they model some word dependence, but with $\Vs\approx44{,}000$ most bigrams are rare and
+heavily smoothed.
+\end{itemize}
+
+\subsection[Question 2]{Question 2: Why log-probabilities?}
+\label{sec:q2}
+\textbf{Question.} \emph{Why does the implementation work in log-probabilities instead of multiplying
+probabilities? Show what happens numerically (underflow) if you don't.}
+
+\textbf{Answer.} \emph{Because the product $\pi_c\prod_w\theta_{w\mid c}^{x_w}$ is far smaller than the smallest
+positive floating-point number for long messages. It then becomes exactly 0 for both classes, the posterior becomes
+$0/0$, and the decision is lost.} The logarithm turns the product into a sum (\cref{eq:scores}) whose size grows only
+linearly with message length, and log-sum-exp (\cref{eq:lse}) recovers the posterior safely.
+
+\textbf{Why underflow happens.} A double-precision number has an 11-bit exponent; the smallest positive (subnormal)
+value is $2^{-1074}\approx10^{-323.3}$, and for single precision $2^{-149}\approx10^{-44.9}$ \citep{goldberg1991}.
+Anything smaller rounds to exactly 0. Each token multiplies the product by some $\theta_{w\mid c}$; on our test set
+the average factor is $10^{\res{qTwoMeanLogTen}}$, so a message of $L$ tokens has probability of about
+$10^{\res{qTwoMeanLogTen}\,L}$. Double precision therefore underflows after roughly \res{qTwoLSixFour} tokens and
+single precision after only \res{qTwoLThreeTwo}. As a simple case, $0.01^{500}$ is exactly $0.0$ in double
+precision after \res{smUnderflowAt} factors, whereas $500\log0.01=\res{smLogSum}$ is an ordinary number.
+
+\textbf{Experiment.} We computed $\pi_c\prod_w\theta_{w\mid c}^{x_w}$ for every test message by repeated
+multiplication, in float64 and float32, and compared the decisions with the log-domain rule (\cref{tab:underflow},
+\cref{fig:underflow}). In float64, \res{qTwoBothFSixFour} test messages have \emph{both} products equal to 0, so their
+posterior is undefined ($0/0$); both happened to be ham, which \texttt{argmax} of $[0,0]$ returns by default, so by
+luck no decision changed. The smallest joint probability in the test set is $10^{\res{qTwoMinLogTen}}$, which no
+standard format can store, while its logarithm is an ordinary number. In float32, \res{qTwoBothFThreeTwo} of
+\res{realTest} messages underflow, \res{qTwoChangedFThreeTwo} decisions change, and recall collapses from
+\res{qTwoRecLog} to \res{qTwoRecFThreeTwo}, because spam messages are longer and underflow first. To mimic longer
+documents such as e-mails, we joined $k$ random test messages of one class: at $k=5$ (about 96 tokens) both products
+are 0 in 43\% of cases and the direct rule agrees with the log rule only 60.7\% of the time; at $k=20$ (373 tokens)
+both are always 0 and agreement is 52.7\%, no better than guessing.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Direct multiplication on the \res{realTest} test messages, against the log-domain rule.}\label{tab:underflow}
+\begin{tabular}{lccccc}
+\toprule
+ & \textbf{Both products $=0$} & \textbf{Posterior $0/0$} & \textbf{Decisions changed} & \textbf{Accuracy} & \textbf{Recall} \\
+\midrule
+Log domain & 0 & 0 & -- & \res{qTwoAccLog} & \res{qTwoRecLog} \\
+float64 product & \res{qTwoBothFSixFour} & \res{qTwoNanFSixFour} & \res{qTwoChangedFSixFour} & \res{qTwoAccFSixFour} & \res{qTwoRecFSixFour} \\
+float32 product & \res{qTwoBothFThreeTwo} & \res{qTwoNanFThreeTwo} & \res{qTwoChangedFThreeTwo} & \res{qTwoAccFThreeTwo} & \res{qTwoRecFThreeTwo} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\linewidth]{q2_underflow.png}
+\caption{$\log_{10}$ of the larger joint probability of each test message against its length. Points below a dashed
+line are exactly 0 in that format; the slope ($\res{qTwoMeanLogTen}$ per token) predicts where each format fails.}
+\label{fig:underflow}
+\end{figure}
+
+In the log domain the largest score magnitude in our data is about 1{,}150 (natural log), far from any limit, and the
+log-sum-exp identity keeps every exponent in $[-\infty,0]$, so the posterior of every message is computed to full
+precision, including those whose probabilities are $10^{-400}$.
+
+\subsection[Question 3]{Question 3: Words with the highest log-likelihood ratio}
+\label{sec:q3}
+\textbf{Question.} \emph{Which words have the highest log-likelihood ratio $\log P(w\mid\text{spam})/P(w\mid\text{ham})$?
+Do they make sense, and do any reveal dataset artifacts that might not generalize?}
+
+\textbf{Answer.} \emph{The top words are \texttt{claim} (\res{qThreeMaxLLR}), \texttt{prize}, \texttt{150p},
+\texttt{won}, \texttt{cs} and \texttt{tone} (\cref{fig:llr}; counts in \cref{tab:llr}, \cref{app:supp}).} The prize-scam vocabulary makes sense,
+but 14 of the top 20 are artifacts of this corpus: \res{qThreeDigitTop} are UK premium-rate prices or amounts,
+\res{qThreeUKTop} belong to 2000s UK mobile marketing (\emph{tone}, \emph{ringtone}, \emph{mob}, \emph{uk}), and one
+(\texttt{cs}) is a fragment of ``T\&Cs'' made by our tokeniser. These would not carry over to today's spam.
+
+The LLR of word $w$ is exactly its weight $w_j$ in the linear rule (\cref{eq:linear}). With Laplace smoothing,
+\begin{equation}
+\mathrm{LLR}(w)=\log\frac{n_{w,\text{spam}}+1}{N_{\text{spam}}+\Vs}-\log\frac{n_{w,\text{ham}}+1}{N_{\text{ham}}+\Vs}.
+\label{eq:llr}
+\end{equation}
+For a word never seen in ham this grows like $\log(n_{w,\text{spam}}+1)$, so the ranking rewards words that are
+\emph{both} exclusive to spam and frequent. A word seen once in spam and never in ham gets only
+$\log\big(2\cdot\frac{55{,}091+7{,}818}{15{,}157+7{,}818}\big)=1.70$. Smoothing therefore stops rare words from
+dominating: the top-10 list is the same with or without our minimum-count filter.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.52\linewidth]{q3_top_llr.png}
+\caption{Top 20 spam words by LLR, coloured by category. Prize words are genuine spam signals; prices,
+short-hand and UK marketing terms are specific to this corpus.}
+\label{fig:llr}
+\end{figure}
+
+\textbf{Do they make sense?} Yes. \emph{claim}, \emph{prize}, \emph{won}, \emph{guaranteed}, \emph{awarded} and
+\emph{collection} are the vocabulary of prize scams (``You have WON a guaranteed \pounds1000 cash prize. To claim\ldots''),
+and they never or almost never occur in ham. One occurrence of \emph{claim} multiplies the spam odds by
+$e^{5.60}\approx270$. The list is stable: on average 83\% of the seed-0 top 20 are also in the top 20 of the other 19
+splits.
+
+\textbf{Artifacts that may not generalise.}
+\begin{itemize}[nosep]
+\item \emph{UK premium-rate pricing}: \texttt{150p}, \texttt{150ppm} and \texttt{18} (from ``18+'') are the
+price-per-message and age-gating formats of UK SMS services around 2010. Our tokeniser deletes the \pounds{} sign, so
+``\pounds1,000'' becomes \texttt{1} and \texttt{000}, and \texttt{1000}, \texttt{500}, \texttt{100} and \texttt{000} are
+prize amounts. Digit tokens appear in \res{qThreeDigitSpam}\% of spam and \res{qThreeDigitHam}\% of ham messages and
+carry \res{qThreeDigitMass}\% of the positive spam evidence $\sum_w x_w\max(w_j,0)$ in the test spam. They are real
+evidence here (dropping them costs \res{ablNodigitAbs} in $F_1$, \cref{sec:q1}), but the specific prices and short codes
+change with country and year.
+\item \emph{Mobile-era products}: \emph{tone}, \emph{ringtone}, \emph{mob} and \emph{uk} reflect ringtone subscription
+spam, which has largely disappeared; today's SMS spam is about parcel delivery, banking and cryptocurrency and uses
+shortened links.
+\item \emph{Tokeniser fragments}: \texttt{cs} comes from ``T\&Cs'' split at the ampersand. On the ham side, the most
+negative LLRs belong to \texttt{gt} and \texttt{lt} ($\res{qThreeMinLLR}$), the remains of the placeholder
+\texttt{\&lt;\#\&gt;} that the corpus creators inserted into personal messages only. A model would learn
+``contains \texttt{gt} $\Rightarrow$ ham'', which comes only from how the data were annotated and does not help on new data.
+\end{itemize}
+A model meant for deployment should therefore map numbers to a class token (which costs nothing, \cref{sec:q1}),
+remove corpus placeholders, and be validated on a newer, independent collection.
+
+\subsection[Question 4]{Question 4: Naive Bayes against logistic regression}
+\label{sec:q4}
+\textbf{Question.} \emph{Compare Naive Bayes against one discriminative model (e.g., logistic regression) on the
+same features using ROC curves and AUC. When does Naive Bayes win, especially with small training sets?}
+
+\textbf{Answer.} \emph{On the full training set logistic regression ranks slightly better (AUC \res{qFourAucLR}
+against \res{qFourAucNB}). Naive Bayes wins with very small training sets: at 20 messages its AUC is higher
+(\res{qFourAucNBA} vs.\ \res{qFourAucLRA}, in 83\% of repeats). It also wins at the default 0.5 threshold, where its
+$F_1$ is higher at every size up to 2{,}000 messages.}
+
+\textbf{Setup.} Both models use the same count matrix $X$ (vocabulary from the training messages). Logistic regression
+models $P(\text{spam}\mid\bx)=\sigma(\vect v^\top\bx+c)$ and fits $\vect v,c$ by maximising the L2-penalised conditional
+log-likelihood (scikit-learn, liblinear), with $C=\res{qFourC}$ chosen by 5-fold cross-validated AUC on the training
+set. Both are linear classifiers of the same form; they differ only in how the hyperplane is estimated. Naive Bayes
+estimates it from class-conditional counts (generative), logistic regression by fitting $P(y\mid\bx)$ directly
+(discriminative) \citep{ng2002}. ROC curves and AUCs are computed by our own functions (\cref{eq:auc}) and equal
+scikit-learn's exactly. For the learning curve we draw \res{qFourReps} stratified subsamples of each size from the
+training set, rebuild the vocabulary from the subsample, fit both models and score them on the fixed test set.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\linewidth]{q4_roc_learning_curve.png}
+\caption{Left: ROC curves on the test set with the full training set; the inset zooms into false-positive rates
+below 10\%. Right: test AUC against training-set size (mean $\pm$ 1 sd over 30 subsamples, log scale).}
+\label{fig:roc}
+\end{figure}
+
+
+\textbf{Full training set} (\cref{fig:roc}, left). Both curves rise steeply; logistic regression is higher at
+low false-positive rates, the region that matters for a filter. The AUC difference is \res{qFourAucDiff} with
+bootstrap 95\% interval \res{qFourAucCI}: small, but just excluding zero. At threshold 0.5 logistic regression makes no
+false alarms at the same recall (\cref{tab:perf}).
+
+\textbf{Small training sets} (\cref{fig:roc}, right; full numbers in \cref{tab:lc}, \cref{app:supp}). With 20 messages (about 3 spam), Naive
+Bayes ranks better. From 50 messages on, logistic regression's AUC is higher, by 0.01--0.05, with the gap shrinking as $n$ grows.
+At the default threshold the result is different: Naive Bayes has the higher $F_1$ at every size up to 2{,}000
+(at $n=100$: 0.689 against 0.402). The L2-penalised logistic regression shrinks its weights strongly when data are
+scarce, so its scores rank reasonably but rarely exceed the 0.5 threshold, and it flags very few messages. Naive Bayes
+estimates its bias $b=\log(\pi_1/\pi_0)$ and weights directly from counts, so its threshold is in the right place from
+the first few examples.
+
+\textbf{When does Naive Bayes win?} The theory of \citet{ng2002} predicts that a generative model reaches its
+asymptotic error with a number of examples logarithmic in the number of features, while logistic regression needs a
+number linear in it, but that logistic regression has the lower asymptotic error when the generative assumptions are
+false. Our data agree: Naive Bayes wins when (i) there are only tens of training messages, (ii) the threshold cannot be
+tuned on validation data, or (iii) training must be instant and incremental (a new message only adds to $C$). Logistic
+regression wins once a few hundred labelled messages are available and a threshold can be chosen, because it does not
+double-count correlated words. Its higher AUC is consistent with the dependence found in RQ3. There are two
+caveats. First, $C$ was chosen on the full training set, which favours logistic regression at small $n$. Second,
+both models use the same unigram counts.
+
+\subsection[Question 5 (Challenge)]{Question 5 (Challenge): Calibrating overconfident probabilities}
+\label{sec:q5}
+\textbf{Question.} \emph{Naive Bayes is known to produce overconfident probabilities. How would you calibrate its
+output (e.g., Platt scaling or isotonic regression), and how would you show with a reliability diagram that the
+calibration improved?}
+
+\textbf{Answer.} \emph{We would calibrate the log-odds $s=\bw^\top\bx+b$ on held-out data. Platt scaling is a good
+first choice, because the overconfidence has one main cause (double-counted evidence), which inflates $s$ by a
+roughly constant factor. Isotonic regression is better once there are a few thousand held-out scores.} We
+implemented both. The fitted Platt slope shows that our log-odds are \res{qFivePlattInv} times too large, and both
+calibrators reduce the log loss significantly and pull the reliability diagram onto the diagonal without changing the
+ranking. Calibration cannot fix messages that are wrongly ranked, so the most confident errors remain.
+
+\textbf{Why Naive Bayes is overconfident.} If two words always occur together (ratio $\gg1$ in \cref{tab:pairs}),
+the model adds their log-ratio twice, so $|s|$ grows with the number of correlated words while the true evidence does
+not. Since $P=\sigma(s)$, an inflated $|s|$ pushes $P$ to 0 or 1: \res{qFiveExtRaw}\% of test posteriors are beyond
+0.999 or 0.001.
+
+\textbf{Method.} (i) \emph{Held-out scores.} We split the training set into 5 folds, fit Naive Bayes on four (with its
+own vocabulary) and record $s$ on the fifth, giving out-of-fold log-odds for all \res{realTrain} training messages
+(AUC \res{qFiveOOFAuc}). The test set is never used for fitting. (ii) \emph{Platt scaling} \citep{platt1999} fits
+\begin{equation}
+P(\text{spam}\mid s)=\sigma(a\,s+c)
+\label{eq:platt}
+\end{equation}
+by maximum likelihood, with Platt's smoothed targets $(n_1+1)/(n_1+2)$ and $1/(n_0+2)$. We solve it by Newton's method:
+with $Z=[\,\vect s,\ \mathbf 1\,]$, the gradient is $Z^\top(\vect t-\vect p)$ and the Hessian $Z^\top\mathrm{diag}(p(1-p))Z$, a
+$2\times2$ system. A slope $a<1$ shrinks the log-odds, and $1/a$ is the factor by which they were too large.
+(iii) \emph{Isotonic regression} \citep{zadrozny2002} fits the best non-decreasing step function from $s$ to
+$P(\text{spam})$ by pool-adjacent-violators (scikit-learn). It assumes only that a larger $s$ means more spam.
+(iv) \emph{Evaluation} on the untouched test set: reliability diagram \citep{degroot1983} with ten bins, each bin's
+observed spam rate shown with its 95\% Wilson interval and its count; ECE, Brier score and log loss with paired
+bootstrap intervals.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{q5_reliability.png}
+\caption{Reliability diagrams on the test set (top) with the number of messages per bin (bottom, log scale).
+A perfectly calibrated model lies on the dashed diagonal; error bars are 95\% Wilson intervals. Raw Naive Bayes puts
+almost every message in the two end bins; after calibration more messages fall in the middle bins, and those bins lie
+closer to the diagonal.}
+\label{fig:reliability}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Probability quality on the \res{realTest} test messages. Lower is better for ECE, Brier and log loss.
+``Extreme'' is the share of posteriors beyond 0.999 or 0.001.}
+\label{tab:calib}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Model} & \textbf{ECE} & \textbf{Brier} & \textbf{Log loss} & \textbf{AUC} & \textbf{Extreme} \\
+\midrule
+\res{qFiveRows} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Results.} Platt scaling gives $P=\sigma(\res{qFivePlattA}\,s\res{qFivePlattC})$
+(\cref{fig:calmap}, \cref{app:supp}): the log-odds are shrunk by a factor of \res{qFivePlattInv}, and the negative intercept shifts the
+boundary towards ham. On the test set (\cref{tab:calib}) the log loss falls from \res{qFiveLLRaw} to \res{qFiveLLPlatt}
+(Platt) and \res{qFiveLLIso} (isotonic); the paired bootstrap improvements are \res{qFiveDLLPlatt} and \res{qFiveDLLIso},
+both excluding zero. ECE falls from \res{qFiveEceRaw} to \res{qFiveEcePlatt} and \res{qFiveEceIso}; the improvement is
+significant for isotonic (\res{qFiveDEceIso}) but not for Platt (\res{qFiveDEcePlatt}). The share of extreme
+posteriors drops from \res{qFiveExtRaw}\% to \res{qFiveExtPlatt}\% and \res{qFiveExtIso}\%. The Brier score barely moves
+(\res{qFiveBrierRaw} to \res{qFiveBrierIso}), because it is dominated by the few misclassified messages, which
+calibration cannot repair. Platt scaling is a monotone map of $s$, so the AUC and every ranking are unchanged; isotonic
+regression is monotone but not strictly, so it merges some scores into ties (\res{qFiveIsoLevels} levels).
+
+
+\textbf{How the reliability diagram shows the improvement} (\cref{fig:reliability}). We look at three things:
+(1) the points should move towards the diagonal, (2) the histogram should spread out of the two end bins, which
+means the model gives fewer extreme probabilities, and (3) each bin's interval should cover the diagonal. Raw Naive Bayes
+fails (2), with almost every message in the end bins, and its few middle bins sit far from the diagonal. After
+calibration more messages occupy the middle bins and their observed rates track the predicted ones. A diagram alone
+can mislead when bins hold one or two messages, as here with only 149 spam, so we pair it with counts, Wilson intervals
+and the bootstrap intervals of ECE and log loss.
+
+\textbf{What we showed and what is still open.} We showed that the overconfidence is a near-constant inflation of
+the log-odds (slope \res{qFivePlattA}), that both calibrators reduce the log loss significantly on held-out data,
+and that the ranking is preserved. We did not test the following ideas. (i) The inflation factor may grow with
+message length, because longer messages contain more correlated pairs; a length-dependent Platt slope $a(L)$, or
+temperature scaling per length band, would test this. (ii) With more data, isotonic regression should beat Platt
+\citep{niculescu2005}; with fewer than about 1{,}000 calibration scores, Platt's two parameters are safer. Also,
+calibration does not fix the errors themselves: the most confident error still has $P=\res{qFiveMaxWrongIso}$ after
+isotonic calibration. Fixing the cause, for example with bigram features or a discriminative model, would help more
+directly; logistic regression is already better in log loss (0.055) but not in ECE.
+
+%% =====================================================================
+%%  7 CONCLUSIONS
+%% =====================================================================
+\section{Conclusions and Future Work}
+\label{sec:conclusion}
+\rubric{Conclusions \& Future Work}{5}
+Word counts and Bayes' theorem alone separate SMS spam from genuine messages well. On \res{realTest} unseen messages
+our from-scratch Naive Bayes reaches precision \res{realPrec} and recall \res{realRec}, flags only \res{realFP} genuine
+messages, and keeps its performance after duplicates are removed. Deriving the model shows that it is a linear
+classifier whose word weights are log-likelihood ratios. Those weights reveal both real spam vocabulary
+(\emph{claim}, \emph{prize}) and corpus artifacts (UK prices, \texttt{gt}/\texttt{lt}). Checking the code in three
+ways confirmed that it is correct and also showed the smoothing bias for rare words. Working in logs is necessary: direct
+multiplication underflows for messages beyond about \res{qTwoLSixFour} tokens in double precision. Logistic regression
+on the same features ranks slightly better (AUC \res{qFourAucLR} vs.\ \res{qFourAucNB}), but Naive Bayes is better
+with tiny training sets and at an untuned threshold. Conditional independence fails for phrase-like pairs, which
+inflates the log-odds by a factor of about \res{qFivePlattInv}. Decisions stay accurate, but the raw probabilities are
+overconfident until calibrated, and isotonic calibration cuts the log loss from \res{qFiveLLRaw} to \res{qFiveLLIso}.
+
+\textbf{Future work.}
+\begin{itemize}[nosep]
+  \item \emph{A1, overconfidence:} make calibration part of the pipeline and test a length-dependent Platt slope (\cref{sec:q5}).
+  \item \emph{A2, structure:} add features for links, phone numbers and message length, which are strong signals here
+  but invisible to a bag of words.
+  \item \emph{Artifacts and drift:} map numbers to a class token, strip corpus placeholders, and validate on a newer,
+  independent SMS collection; retrain periodically and monitor the spam share for drift.
+  \item \emph{A6, unseen words:} use character n-grams or split joined tokens, so that spam sign-offs typed without
+  spaces are not dropped.
+  \item \emph{Model choice:} compare Bernoulli Naive Bayes \citep{mccallum1998} and choose $\alpha$ ($0.1$--$0.3$ looked
+  best) and the threshold by nested cross-validation.
+\end{itemize}
+
+%% =====================================================================
+%%  8 CONTRIBUTIONS
+%% =====================================================================
+\section{Team Member Contributions}
+\label{sec:contributions}
+Both members reviewed each other's derivations and code at every iteration, so that either can explain any part of the project. The final-report experiments (\cref{sec:sensitivity,sec:questions}: preprocessing ablation, underflow test, LLR analysis, logistic-regression comparison, sensitivity and calibration) were planned, run and written up jointly.
+\begin{table}[H]
+\centering
+\caption{Contribution of each team member.}
+\label{tab:contributions}
+\begin{tabularx}{\linewidth}{lXc}
+  \toprule
+  \textbf{Member} & \textbf{Specific contributions} & \textbf{Share} \\
+  \midrule
+  Jeevan Mandala & Team leader; led Iteration 2. Derived the posterior, maximum-likelihood estimates, Laplace smoothing and
+  its Dirichlet interpretation, and log-sum-exp (\cref{sec:formulation,sec:algorithm}); wrote \texttt{methods.py},
+  \texttt{simulate.py} and the hand-worked examples (\cref{app:hand}); designed the simulation and stress test;
+  maintained the GitHub repository; final report editing. & 50\% \\
+  Anand Joel Battula & Led Iteration 3. Wrote the notation, definitions and assumptions (\cref{sec:assumptions}); cleaned,
+  described and split the data (\cref{sec:data}); verified the implementation against scikit-learn
+  (\cref{sec:validation}); developed the precision, recall and Wilson analysis, the token-pair test and the assumption
+  checks (\texttt{run\_real.py}, \texttt{check\_simulation.py}); built the live demo. & 50\% \\
+  \bottomrule
+\end{tabularx}
+\end{table}
+
+%% =====================================================================
+%%  REFERENCES
+%% =====================================================================
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+%% =====================================================================
+\appendix
+\section{Code and Reproducibility}
+\label{app:code}
+\rubric{Internal Consistency}{5}
+\textbf{Repository:} \coderepo
+
+Every number in this report is written by a script into \texttt{docs/*\_results.tex} and read here with
+\verb|\res{...}|, so the text, the tables and the code output cannot disagree. All parameters are in
+\texttt{src/config.py} and all randomness uses seed 0.
+
+\textbf{To reproduce} (Python $\ge$ 3.12, \texttt{uv} or \texttt{pip}):
+\begin{lstlisting}[language=bash,numbers=none]
+git clone https://github.com/Jeev2727/Ds5020-naive-bayes-classifier.git
+cd Ds5020-naive-bayes-classifier
+uv sync                                  # or: pip install -r requirements.txt
+uv run python src/download_data.py       # downloads and checks the 5,574 messages
+uv run python -m unittest discover -s tests -v   # 18 automated checks
+uv run python src/load_data.py           # data summary and EDA figures
+uv run python src/small_example.py       # hand-worked examples, underflow of 0.01^500
+uv run python src/check_simulation.py    # simulation: known truth, stress test
+uv run python src/run_real.py            # real data: verification, results, pair test
+uv run python src/sensitivity.py         # alpha and threshold sweeps
+uv run python src/report_questions.py    # Section 6: Q1-Q5 tables and figures
+\end{lstlisting}
+
+\textbf{Core functions.} The remaining from-scratch functions of \texttt{src/methods.py} used in \cref{sec:questions}:
+\begin{lstlisting}[caption={AUC, Platt scaling and calibration metrics in \texttt{src/methods.py} (excerpt).},label={lst:extra}]
+def my_auc(scores, y):           # AUC = P(s_spam > s_ham) + 0.5 P(tie), via average ranks
+    order = np.argsort(scores, kind="mergesort"); s = scores[order]
+    ranks = np.empty(len(s)); i = 0
+    while i < len(s):                                   # average rank inside each tie group
+        j = i
+        while j + 1 < len(s) and s[j + 1] == s[i]: j += 1
+        ranks[order[i:j + 1]] = (i + j) / 2 + 1; i = j + 1
+    n1, n0 = y.sum(), len(y) - y.sum()
+    return (ranks[y == 1].sum() - n1 * (n1 + 1) / 2) / (n1 * n0)
+
+def my_platt(s, y, iters=100, tol=1e-12):   # P = sigma(a s + c), Newton's method
+    n1, n0 = y.sum(), len(y) - y.sum()
+    t = np.where(y == 1, (n1 + 1) / (n1 + 2), 1 / (n0 + 2))   # Platt's smoothed targets
+    Z = np.column_stack([s, np.ones_like(s)]); beta = np.zeros(2)
+    for _ in range(iters):
+        p = 1 / (1 + np.exp(-(Z @ beta)))
+        g = Z.T @ (t - p)                                     # gradient
+        H = (Z * (p * (1 - p))[:, None]).T @ Z                # 2 x 2 Hessian
+        step = np.linalg.solve(H, g); beta += step
+        if np.abs(step).max() < tol: break
+    return beta[0], beta[1]
+
+def my_ece(p, y, bins=10):        # sum_k (n_k / n) |mean p_k - mean y_k|
+    idx = np.clip((p * bins).astype(int), 0, bins - 1)
+    return sum((idx == k).mean() * abs(p[idx == k].mean() - y[idx == k].mean())
+               for k in range(bins) if (idx == k).any())
+\end{lstlisting}
+
+\section{Additional Derivations, Figures and Tables}
+\label{app:extra}
+
+\subsection{Proofs}
+\label{app:proofs}
+\textbf{Maximum likelihood (\cref{eq:mle}).} Messages are independent (A3) and each class-$c$ message is multinomial,
+so $\ell(\vect\theta_c)=\text{const}+\sum_w n_{w,c}\log\theta_{w\mid c}$. With
+$\Lambda=\sum_w n_{w,c}\log\theta_{w\mid c}-\lambda(\sum_w\theta_{w\mid c}-1)$, setting
+$\partial\Lambda/\partial\theta_{w\mid c}=n_{w,c}/\theta_{w\mid c}-\lambda=0$ gives $\theta_{w\mid c}=n_{w,c}/\lambda$;
+summing over $w$ gives $\lambda=N_c$. The Hessian is diagonal with entries $-n_{w,c}/\theta_{w\mid c}^2<0$, so $\ell$
+is strictly concave on the simplex and the stationary point is the unique maximum. The prior has the same form,
+$\sum_c n_c\log\pi_c$, giving $\hat\pi_c=n_c/n$.
+
+\textbf{Laplace smoothing is a posterior mean (\cref{eq:laplace}).} The $\mathrm{Dirichlet}(\beta,\dots,\beta)$ density is
+proportional to $\prod_w\theta_{w\mid c}^{\beta-1}$ and the likelihood to $\prod_w\theta_{w\mid c}^{n_{w,c}}$; their product
+is the kernel of $\mathrm{Dirichlet}(n_{w,c}+\beta)$, whose mean is $(n_{w,c}+\beta)/(N_c+\beta\Vs)$, i.e.\
+\cref{eq:laplace} with $\beta=\alpha=1$.
+
+\textbf{Log-sum-exp (\cref{eq:lse}).} Multiplying numerator and denominator of $e^{s_c}/\sum_ke^{s_k}$ by $e^{-M}$ gives
+\cref{eq:lse}. Each $s_k-M\le0$, so every term lies in $(0,1]$ and the term with $s_k=M$ equals 1; the denominator lies in $[1,2]$.
+
+\textbf{Wilson interval (\cref{eq:wilson}).} By the central limit theorem, $|\hat p-p|\le z\sqrt{p(1-p)/N}$ with probability
+about 0.95. Squaring gives $(1+z^2/N)p^2-(2\hat p+z^2/N)p+\hat p^2\le0$, an upward parabola that is non-positive between its
+roots; the quadratic formula gives \cref{eq:wilson}.
+
+\textbf{Token pairs (\cref{prop:pairs}).} Given $L$ and $c$, write $x_w=\sum_{j=1}^L\mathbf 1\{W_j=w\}$, so $\E[x_w]=L\theta_w$.
+For $w_1\ne w_2$, by bilinearity of covariance, each same-position term contributes $-\theta_{w_1}\theta_{w_2}$ (one position
+cannot hold both words) and different-position terms contribute 0 (independence), so
+$\Cov(x_{w_1},x_{w_2})=-L\theta_{w_1}\theta_{w_2}$ and $\E[x_{w_1}x_{w_2}]=\Cov+\E[x_{w_1}]\E[x_{w_2}]=L(L-1)\theta_{w_1}\theta_{w_2}$.
+Summing over class-$c$ messages gives the expectation of the numerator of \cref{eq:pairs}, which is entry $(w_1,w_2)$ of
+$X_c^\top X_c$; by the law of large numbers the ratio tends to one.
+
+\textbf{AUC as a rank statistic (\cref{eq:auc}).} The sum of the ranks of the $n_1$ spam scores counts, for each spam
+message, the messages ranked at or below it. Subtracting $n_1(n_1+1)/2$, the comparisons of spam messages with each other,
+leaves the number of (spam, ham) pairs in which the spam message scores higher, with ties counted one half by average
+ranks. Dividing by the $n_1n_0$ pairs gives $P(s_{\text{spam}}>s_{\text{ham}})+\frac12P(\text{tie})$.
+
+\subsection{Hand-worked examples}
+\label{app:hand}
+\textbf{Example A.} Vocabulary (free, win, call, meet), $\alpha=1$. Training: spam ``free win free'', ``win call''; ham
+``call meet'', ``meet call meet''. Counts: spam $(2,2,1,0)$, ham $(0,0,2,3)$, $N_c=5$; priors $1/2$. Smoothed:
+$\vect\theta_{\text{spam}}=(3,3,2,1)/9$, $\vect\theta_{\text{ham}}=(1,1,3,4)/9$. For ``free meet'': spam
+$\frac12\cdot\frac39\cdot\frac19=\frac{3}{162}$, ham $\frac12\cdot\frac19\cdot\frac49=\frac{4}{162}$, so
+$P(\text{spam}\mid\bx)=3/7$. For ``free call'': $6/162$ against $3/162$, so $P=2/3$. Without smoothing both scores of
+``free meet'' are 0 and the posterior is $0/0$.
+
+\textbf{Example B.} Vocabulary (free, win, call, meet, home). Training: spam ``free win call'', ``win free free'',
+``call win''; ham ``meet home'', ``call meet home meet''. Then $C=Y^\top X=\begin{psmallmatrix}0&0&1&3&2\\3&3&2&0&0\end{psmallmatrix}$
+(ham, spam), $\mathbf N=(6,8)$, $\vect\theta_{\text{ham}}=(1,1,2,4,3)/11$, $\vect\theta_{\text{spam}}=(4,4,3,1,1)/13$,
+$\vect\pi=(2/5,3/5)$. For ``free call home'': ham $\frac25\cdot\frac1{11}\cdot\frac2{11}\cdot\frac3{11}=\frac{12}{6655}$,
+spam $\frac35\cdot\frac4{13}\cdot\frac3{13}\cdot\frac1{13}=\frac{36}{10985}$, so $P(\text{spam}\mid\bx)=3993/6190\approx\res{smPostSpam}$.
+With the linear rule, $\bw^\top\bx+b=1.2192+0.2384-1.2657+0.4055=\log(3993/2197)>0$: spam. The code reproduces $\Theta$
+to $\res{smThetaDiff}$ and the posterior to $\res{smPostDiff}$ (\texttt{src/hand\_example.py}, \texttt{src/small\_example.py}).
+
+
+\subsection{Supplementary tables and figures}
+\label{app:supp}
+\Cref{tab:complexity} lists the cost of every step. \Cref{fig:sim} shows the simulation results referred to in \cref{sec:validation,sec:sensitivity}; \cref{fig:ablation}, \cref{tab:llr}, \cref{tab:lc} and \cref{fig:calmap} give the full detail behind Questions 1, 3, 4 and 5.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Time and space complexity ($n$ training and $m$ test messages, $\Vs$ words).}
+\label{tab:complexity}
+\begin{tabular}{lll}
+  \toprule
+  \textbf{Step} & \textbf{Time} & \textbf{Space} \\
+  \midrule
+  Count matrix (CSR) & $\bigO(\text{tokens})$ & $\bigO(\mathrm{nnz}(X))$ \\
+  Fit: $C=Y^\top X$, $\log\Theta$, $\log\vect\pi$ & $\bigO(\mathrm{nnz}(X)+\Vs)$ & $\bigO(\Vs)$ \\
+  Predict: $S=X_{\text{test}}(\log\Theta)^\top$ & $\bigO(\mathrm{nnz}(X_{\text{test}}))$ & $\bigO(m)$ \\
+  Token-pair test: $X_c^\top X_c$ & $\bigO(\sum_d L_d^2)$ & $\bigO(\Vs^2)$ (dense result) \\
+  ROC and AUC & $\bigO(m\log m)$ (sort) & $\bigO(m)$ \\
+  Platt scaling, $k$ Newton steps & $\bigO(kn)$ & $\bigO(n)$ \\
+  Logistic regression, $k$ solver iterations & $\bigO(k\,\mathrm{nnz}(X))$ & $\bigO(\mathrm{nnz}(X)+\Vs)$ \\
+  \bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\linewidth}\centering
+\includegraphics[width=\linewidth]{sim3_error_vs_n.png}
+\caption{Error of $\hat\Theta$ against $n$ (log--log).}\label{fig:sim-err}\end{subfigure}\hfill
+\begin{subfigure}[b]{0.48\linewidth}\centering
+\includegraphics[width=\linewidth]{sim3_stress_precision_recall.png}
+\caption{Stress test: classes made similar.}\label{fig:sim-stress}\end{subfigure}
+\caption{Simulation. (a) The error against the true parameters falls with slope close to $-1/2$.
+(b) Mixing spam towards ham, $\vect\theta_{\text{spam}}\leftarrow(1-t)\vect\theta_{\text{spam}}+t\,\vect\theta_{\text{ham}}$,
+removes the signal: recall falls to zero and precision to the base rate 0.2.}
+\label{fig:sim}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\linewidth]{q1_ablation.png}
+\caption{Paired change in $F_1$ from the baseline for each variant (one dot per split). Only
+\texttt{ws}, \texttt{nolower} and \texttt{nodigit} are consistently below zero.}
+\label{fig:ablation}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{The 20 words with the largest LLR (seed-0 training set, words seen at least ten times).
+$n_{\text{spam}}$ and $n_{\text{ham}}$ are training counts; $e^{\text{LLR}}$ is the odds multiplier of one occurrence.}
+\label{tab:llr}
+\begin{tabular}{rlcrrl}
+\toprule
+\textbf{Rank} & \textbf{Word} & \textbf{LLR (nats)} & $n_{\text{spam}}$ & $n_{\text{ham}}$ & \textbf{Category} \\
+\midrule
+\res{qThreeRows} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Learning curve: test AUC (mean $\pm$ sd over 30 subsamples), $F_1$ at threshold 0.5, and the share of
+subsamples in which Naive Bayes had the higher AUC.}
+\label{tab:lc}
+\begin{tabular}{rccccc}
+\toprule
+\textbf{Training $n$} & \textbf{AUC, NB} & \textbf{AUC, LR} & $F_1$\textbf{, NB} & $F_1$\textbf{, LR} & \textbf{NB AUC higher} \\
+\midrule
+\res{qFourLCRows} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.56\linewidth}\centering
+\includegraphics[width=\linewidth]{q5_calibration_maps.png}
+\caption{Calibration maps from the NB log-odds $s$ to $P(\text{spam})$.}\label{fig:calmap}\end{subfigure}\hfill
+\begin{subfigure}[b]{0.34\linewidth}\centering
+\includegraphics[width=\linewidth]{sim3_reliability.png}
+\caption{Reliability on simulated data (A1 holds).}\label{fig:simcal}\end{subfigure}
+\caption{Calibration. (a) The Platt curve is flatter than the raw $\sigma(s)$ by a factor of \res{qFivePlattInv}, and the
+isotonic step function agrees with it in shape. (b) In simulation, where conditional independence holds, the raw posterior
+is already calibrated and only \res{simExtreme} of posteriors are extreme, against \res{realExtreme} on real data: the
+overconfidence in \cref{sec:q5} comes from the failure of A1, not from the implementation.}
+\label{fig:calboth}
+\end{figure}
+
+\end{document}

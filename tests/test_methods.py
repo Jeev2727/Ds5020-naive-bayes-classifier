@@ -18,7 +18,9 @@ import config as cfg
 from load_data import stratified_split
 from methods import (my_confusion_matrix, my_count_matrix, my_linear_rule, my_nb_fit,
                      my_nb_predict, my_pair_ratio_matrix, my_posterior, my_precision_recall,
-                     my_scores, my_tokenize, my_wilson)
+                     my_scores, my_tokenize, my_wilson,
+                     my_auc, my_brier, my_ece, my_log_loss, my_platt, my_roc_curve,
+                     my_sigmoid)
 from simulate import simulate_nb
 
 
@@ -154,6 +156,48 @@ class Implementation(unittest.TestCase):
         self.assertEqual(len(np.intersect1d(tr, te)), 0)
         self.assertEqual(len(tr) + len(te), len(y))
         self.assertAlmostEqual(y[tr].mean(), y[te].mean(), delta=0.005)
+
+
+class FinalReportAdditions(unittest.TestCase):
+    """ROC/AUC (Q4) and calibration (Q5) functions against scikit-learn and hand values."""
+
+    def setUp(self):
+        rng = np.random.default_rng(cfg.SEED)
+        self.y = rng.integers(0, 2, 400)
+        # rounded scores create ties on purpose
+        self.s = np.round(self.y * 1.5 + rng.normal(size=400), 1)
+
+    def test_auc_hand_example(self):
+        """AUC = P(s_spam > s_ham) + P(tie)/2: scores (1, 2, 2, 3), labels (0, 0, 1, 1) -> 7/8."""
+        self.assertAlmostEqual(my_auc([1, 2, 2, 3], [0, 0, 1, 1]), 7 / 8, places=15)
+
+    def test_auc_and_roc_match_sklearn(self):
+        """AUC and ROC points equal sklearn's on tied scores."""
+        from sklearn.metrics import roc_auc_score, roc_curve
+        self.assertAlmostEqual(my_auc(self.s, self.y), roc_auc_score(self.y, self.s), places=12)
+        fpr, tpr = my_roc_curve(self.s, self.y)
+        f2, t2, _ = roc_curve(self.y, self.s, drop_intermediate=False)
+        np.testing.assert_allclose(fpr, f2, atol=1e-15)
+        np.testing.assert_allclose(tpr, t2, atol=1e-15)
+        self.assertAlmostEqual(np.trapezoid(tpr, fpr), my_auc(self.s, self.y), places=12)
+
+    def test_platt_recovers_known_parameters(self):
+        """Platt scaling: labels drawn from sigma(0.4 s - 1) give (a, c) close to (0.4, -1)."""
+        rng = np.random.default_rng(1)
+        s = rng.normal(0, 4, 200_000)
+        y = (rng.random(s.size) < my_sigmoid(0.4 * s - 1)).astype(int)
+        a, c = my_platt(s, y)
+        self.assertAlmostEqual(a, 0.4, delta=0.01)
+        self.assertAlmostEqual(c, -1.0, delta=0.02)
+
+    def test_calibration_metrics(self):
+        """Brier, log loss and ECE on a small hand example."""
+        p, y = np.array([0.9, 0.2, 0.6, 0.1]), np.array([1, 0, 0, 0])
+        self.assertAlmostEqual(my_brier(p, y), (0.01 + 0.04 + 0.36 + 0.01) / 4, places=15)
+        from sklearn.metrics import log_loss
+        self.assertAlmostEqual(my_log_loss(p, y), log_loss(y, p), places=12)
+        # bins: 0.9 -> |0.9-1|, 0.2 -> 0.2, 0.6 -> 0.6, 0.1 -> 0.1; each weight 1/4
+        self.assertAlmostEqual(my_ece(p, y), (0.1 + 0.2 + 0.6 + 0.1) / 4, places=15)
 
 
 if __name__ == "__main__":

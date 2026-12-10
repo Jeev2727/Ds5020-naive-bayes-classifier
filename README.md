@@ -22,15 +22,20 @@ src/
   small_example.py     Iteration 3 Q1 (tiny example, step by step, exact fractions) and Q2 (underflow)
   check_simulation.py  simulation test: truth and library comparisons, error vs n, stress test
   run_real.py          real data: cleaning, fit, comparison with scikit-learn, assumption checks
+  report_questions.py  final report Q1-Q5: preprocessing ablation, underflow, top LLR words,
+                       Naive Bayes vs logistic regression (ROC, AUC, learning curve), calibration
+  sensitivity.py       sweeps of the smoothing alpha and the decision threshold
   demo.py              live demo: classify typed messages, show P(spam) and the words behind it
   verify.py            report() comparison helper and result-file writer (checks only)
   load_data.py         Iteration 2: loads and describes the data, makes data plots, stratified split
   hand_example.py      Iteration 2: hand-worked example (report Appendix A)
 tests/
-  test_methods.py      14 automated checks: hand examples, theorems, library match, dense vs sparse
+  test_methods.py      18 automated checks: hand examples, theorems, library match, dense vs sparse,
+                       AUC/ROC, Platt scaling and calibration metrics
 data/                  raw data goes here (NOT committed, see below)
 figures/               plots and printed results written by the scripts
 docs/                  Overleaf reports (.tex, PDF), result files (*_results.tex), Excel plan
+report/                final technical report: main.tex, references.bib (course template)
 ```
 
 ## Getting the data
@@ -62,10 +67,12 @@ From the repository root:
 
 ```bash
 python src/download_data.py      # once: get the data
-python -m unittest discover -s tests -v   # 14 checks, < 1 s, no data needed
+python -m unittest discover -s tests -v   # 18 checks, about 1 s, no data needed
 python src/small_example.py      # Q1, Q2 step by step -> figures/small_example_output.txt, docs/small_results.tex
 python src/check_simulation.py   # simulation test      -> figures/sim3_*.png, figures/check_simulation.txt, docs/sim_results.tex
 python src/run_real.py           # real data + sklearn   -> figures/real_*.png, figures/real_results.txt, docs/real_results.tex
+python src/sensitivity.py        # alpha and threshold   -> figures/sensitivity.png, docs/sensitivity_results.tex
+python src/report_questions.py   # final report Q1-Q5    -> figures/q*.png, figures/report_questions.txt, docs/questions_results.tex
 ```
 
 Live demo (needs the data in `data/`):
@@ -78,8 +85,10 @@ python src/demo.py "Txt WIN now"   # classify given messages
 
 Iteration 2 scripts (still runnable): `python src/hand_example.py`, `python src/load_data.py`.
 
-Every number in the Iteration 3 report comes from the three `docs/*_results.tex` files written by
-these scripts. Upload them with `figures/` to Overleaf and recompile; nothing is retyped by hand.
+Every number in the reports comes from the `docs/*_results.tex` files written by these scripts;
+nothing is retyped by hand. The final report (`report/main.tex`) compiles inside the repository
+(it reads `../docs/` and `../figures/`); for Overleaf, upload `report/` together with copies of
+`figures/*.png` in `report/figures/` and `docs/*_results.tex` in `report/results/`.
 All parameters (seed 0, smoothing alpha = 1, 80/20 split, simulation settings) are set once in `src/config.py`, and all randomness uses `np.random.default_rng(config.SEED)`, so every run gives the same numbers.
 
 **Efficiency.** The count matrix is stored as a scipy.sparse CSR array (`config.SPARSE = True`): only 0.18% of its entries are non-zero, so the 4,460 x 7,818 training matrix needs under 1 MB instead of about 266 MB dense. All formulas are NumPy matrix products and are identical for dense and sparse storage (checked by the tests).
@@ -91,6 +100,6 @@ All parameters (seed 0, smoothing alpha = 1, 80/20 split, simulation settings) a
 | 1 | Proposal and math plan | Submitted |
 | 2 | Notation, definitions, assumptions, derivations, math questions, algorithm, data description, simulation check | Submitted |
 | 3 | Small worked example, from-scratch implementation, simulation test, verification vs scikit-learn, assumption checks | Submitted |
-| 4 | Presentation (2 Dec), final technical report and code (4 Dec) | In progress |
+| 4 | Presentation, final technical report (`report/`) and code | Complete |
 
 
