@@ -192,7 +192,7 @@ res["dedupErrJoint"] = tex_number(e_joint_u)
 w, b = my_linear_rule(m["log_lik"], m["log_prior"])
 inv = {j: t for t, j in R["vocab"].items()}
 ok = m["C"].sum(axis=0) >= cfg.MIN_COUNT_TOP_WORDS
-order = np.argsort(w)
+order = np.argsort(w, kind="stable")    # ties (e.g. gt / lt) keep the same order on every machine
 top_spam = [(inv[j], w[j]) for j in order[::-1] if ok[j]][:10]
 top_ham = [(inv[j], w[j]) for j in order if ok[j]][:10]
 say(f"\nlinear rule: b = log(pi_1/pi_0) = {b:.4f}")

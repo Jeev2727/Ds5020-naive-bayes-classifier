@@ -1,0 +1,85 @@
+=== Final report questions: 5574 messages (747 spam); seed-0 split train 4460, test 1114 ===
+
+=== Q1: preprocessing ablation, one step changed at a time, 20 stratified 80/20 splits (seeds 0..19) ===
+  base     |V|=   7824  P=0.9716  R=0.9289  F1=0.9497 (sd 0.0140)  AUC=0.9806  errors/split=14.7
+  nolower  |V|=   9742  P=0.9627  R=0.9215  F1=0.9415 (sd 0.0110)  AUC=0.9795  errors/split=17.1
+  ws       |V|=  11891  P=0.9742  R=0.8956  F1=0.9331 (sd 0.0125)  AUC=0.9721  errors/split=19.1
+  stop     |V|=   7557  P=0.9625  R=0.9356  F1=0.9487 (sd 0.0135)  AUC=0.9872  errors/split=15.1
+  stem     |V|=   6857  P=0.9734  R=0.9292  F1=0.9507 (sd 0.0133)  AUC=0.9801  errors/split=14.3
+  bigram   |V|=  44362  P=0.9870  R=0.9181  F1=0.9513 (sd 0.0103)  AUC=0.9771  errors/split=14.0
+  num      |V|=   7202  P=0.9560  R=0.9443  F1=0.9500 (sd 0.0140)  AUC=0.9820  errors/split=14.8
+  nodigit  |V|=   6830  P=0.9579  R=0.9258  F1=0.9414 (sd 0.0131)  AUC=0.9794  errors/split=17.1
+  nolower  dF1 = -0.0082 (paired SE 0.0024); better on 3, worse on 16 of 20 splits
+  ws       dF1 = -0.0165 (paired SE 0.0023); better on 1, worse on 19 of 20 splits
+  stop     dF1 = -0.0010 (paired SE 0.0024); better on 10, worse on 10 of 20 splits
+  stem     dF1 = +0.0010 (paired SE 0.0010); better on 12, worse on 6 of 20 splits
+  bigram   dF1 = +0.0016 (paired SE 0.0021); better on 10, worse on 9 of 20 splits
+  num      dF1 = +0.0003 (paired SE 0.0014); better on 12, worse on 8 of 20 splits
+  nodigit  dF1 = -0.0082 (paired SE 0.0014); better on 2, worse on 18 of 20 splits
+  largest |dF1|: ws (-0.0165)
+
+=== Q2: underflow when the probabilities are multiplied directly ===
+  float64: messages with BOTH products = 0: 2, with at least one = 0: 3; predictions that differ from the log-domain rule: 0; undefined posteriors (0/0): 2; accuracy 0.9829, recall 0.9060
+  float32: messages with BOTH products = 0: 425, with at least one = 0: 510; predictions that differ from the log-domain rule: 121; undefined posteriors (0/0): 425; accuracy 0.8761, recall 0.1007
+  log-domain: smallest log10 P(x, c) = -498.8; longest test message 157 in-vocabulary tokens; mean log10 theta per token = -2.88, so float64 underflows after ~112 tokens, float32 after ~16
+   1 messages joined: mean   19.2 tokens; both products 0 in 0.3%; direct product agrees with log rule in 100.0%
+   2 messages joined: mean   38.7 tokens; both products 0 in 0.0%; direct product agrees with log rule in 100.0%
+   5 messages joined: mean   95.5 tokens; both products 0 in 43.0%; direct product agrees with log rule in 60.7%
+  10 messages joined: mean  181.8 tokens; both products 0 in 86.0%; direct product agrees with log rule in 54.3%
+  20 messages joined: mean  373.5 tokens; both products 0 in 100.0%; direct product agrees with log rule in 52.7%
+
+=== Q3: log-likelihood ratio  LLR(w) = log P(w|spam) - log P(w|ham) ===
+  claim        LLR  5.60   n_spam   98  n_ham   0   [general spam word]
+  prize        LLR  5.32   n_spam   74  n_ham   0   [general spam word]
+  150p         LLR  5.13   n_spam   61  n_ham   0   [price / number]
+  won          LLR  5.07   n_spam   57  n_ham   0   [general spam word]
+  cs           LLR  4.96   n_spam   51  n_ham   0   [tokenizer fragment]
+  tone         LLR  4.90   n_spam   48  n_ham   0   [UK SMS-marketing era]
+  guaranteed   LLR  4.79   n_spam   43  n_ham   0   [general spam word]
+  18           LLR  4.74   n_spam   41  n_ham   0   [price / number]
+  www          LLR  4.70   n_spam   79  n_ham   1   [UK SMS-marketing era]
+  500          LLR  4.64   n_spam   37  n_ham   0   [price / number]
+  100          LLR  4.44   n_spam   30  n_ham   0   [price / number]
+  1000         LLR  4.44   n_spam   30  n_ham   0   [price / number]
+  awarded      LLR  4.37   n_spam   28  n_ham   0   [general spam word]
+  150ppm       LLR  4.34   n_spam   27  n_ham   0   [price / number]
+  000          LLR  4.27   n_spam   25  n_ham   0   [price / number]
+  uk           LLR  4.27   n_spam   51  n_ham   1   [UK SMS-marketing era]
+  collection   LLR  4.19   n_spam   23  n_ham   0   [general spam word]
+  ringtone     LLR  4.14   n_spam   22  n_ham   0   [UK SMS-marketing era]
+  16           LLR  4.05   n_spam   41  n_ham   1   [price / number]
+  5000         LLR  4.05   n_spam   20  n_ham   0   [price / number]
+  without the count filter: claim 5.60 (98/0), prize 5.32 (74/0), 150p 5.13 (61/0), won 5.07 (57/0), cs 4.96 (51/0), tone 4.90 (48/0), guaranteed 4.79 (43/0), 18 4.74 (41/0), www 4.70 (79/1), 500 4.64 (37/0)
+  messages containing a digit token: spam 0.948, ham 0.157
+  share of positive spam evidence (sum of x_w max(w,0)) from digit tokens: 0.232
+  mean overlap of the seed-0 top 20 with the top 20 of the other splits: 0.87
+
+=== Q4: Naive Bayes vs logistic regression on the same count features ===
+  LR 5-fold CV AUC, C =   0.01: 0.9771
+  LR 5-fold CV AUC, C =   0.10: 0.9861
+  LR 5-fold CV AUC, C =   1.00: 0.9868
+  LR 5-fold CV AUC, C =  10.00: 0.9862
+  LR 5-fold CV AUC, C = 100.00: 0.9861
+  test AUC: NB 0.9773, LR 0.9864 (C = 1.0); |our AUC - sklearn| = 0.0e+00
+  at threshold 0.5: NB P 0.964 R 0.906 F1 0.934;  LR P 1.000 R 0.906 F1 0.951;  LR CM [[965, 0], [14, 135]]
+  fit time on 4460 messages: NB 0.5 ms, LR 11.8 ms
+  AUC(NB) - AUC(LR) = -0.0090, bootstrap 95% CI [-0.0191, -0.0002]
+  learning curve: 30 stratified training subsamples per size, fixed test set
+    n =    20: AUC NB 0.7475 +- 0.0678, LR 0.6978 +- 0.0741;  F1 NB 0.438, LR 0.062;  NB AUC higher in 83% of repeats
+    n =    50: AUC NB 0.8422 +- 0.0379, LR 0.8660 +- 0.0397;  F1 NB 0.597, LR 0.185;  NB AUC higher in 20% of repeats
+    n =   100: AUC NB 0.8798 +- 0.0261, LR 0.9245 +- 0.0276;  F1 NB 0.689, LR 0.402;  NB AUC higher in 0% of repeats
+    n =   200: AUC NB 0.9237 +- 0.0117, LR 0.9583 +- 0.0092;  F1 NB 0.820, LR 0.668;  NB AUC higher in 0% of repeats
+    n =   500: AUC NB 0.9509 +- 0.0072, LR 0.9756 +- 0.0034;  F1 NB 0.871, LR 0.817;  NB AUC higher in 0% of repeats
+    n =  1000: AUC NB 0.9623 +- 0.0037, LR 0.9805 +- 0.0021;  F1 NB 0.899, LR 0.868;  NB AUC higher in 0% of repeats
+    n =  2000: AUC NB 0.9701 +- 0.0027, LR 0.9838 +- 0.0019;  F1 NB 0.921, LR 0.904;  NB AUC higher in 0% of repeats
+    n =  4460: AUC NB 0.9773 +- 0.0000, LR 0.9864 +- 0.0000;  F1 NB 0.934, LR 0.951;  NB AUC higher in 0% of repeats
+  first training size where LR's mean AUC exceeds NB's: 50
+
+=== Q5: calibration of P(spam | x) ===
+  Platt on out-of-fold log-odds: P(spam) = sigma(0.348 s + -0.930)
+  raw  : ECE 0.0139 [0.0085, 0.0223]  Brier 0.0151 [0.0090, 0.0220]  log loss 0.1206 [0.0569, 0.2031]  AUC 0.9773  acc 0.9829  extreme 0.856  most confident error 1.0000
+  platt: ECE 0.0077 [0.0052, 0.0156]  Brier 0.0154 [0.0101, 0.0218]  log loss 0.0748 [0.0480, 0.1087]  AUC 0.9773  acc 0.9803  extreme 0.422  most confident error 1.0000
+  iso  : ECE 0.0072 [0.0035, 0.0151]  Brier 0.0148 [0.0089, 0.0216]  log loss 0.0670 [0.0424, 0.0964]  AUC 0.9781  acc 0.9847  extreme 0.245  most confident error 0.9938
+  lr   : ECE 0.0137 [0.0096, 0.0206]  Brier 0.0121 [0.0074, 0.0178]  log loss 0.0553 [0.0348, 0.0815]  AUC 0.9864  acc 0.9874  extreme 0.208  most confident error 0.9994
+  raw - platt: log loss improvement +0.0459 [+0.0073, +0.0945], ECE improvement +0.0046 [-0.0057, +0.0139]
+  raw - iso: log loss improvement +0.0541 [+0.0109, +0.1123], ECE improvement +0.0063 [+0.0023, +0.0093]

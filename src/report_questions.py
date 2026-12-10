@@ -332,7 +332,7 @@ w, b = my_linear_rule(m0["log_lik"], m0["log_prior"])
 inv = {j: t for t, j in vocab0.items()}
 C = m0["C"]
 tot = C.sum(axis=0)
-order = np.argsort(-w)
+order = np.argsort(-w, kind="stable")   # tied LLRs keep vocabulary (alphabetical) order on every machine
 
 
 def category(tok):
@@ -399,7 +399,7 @@ for tr, te in splits[:N_SPLITS]:
     ww, _ = my_linear_rule(E["model"]["log_lik"], E["model"]["log_prior"])
     inv_s = {j: t for t, j in E["vocab"].items()}
     ok = E["model"]["C"].sum(axis=0) >= cfg.MIN_COUNT_TOP_WORDS
-    top_sets.append([inv_s[j] for j in np.argsort(-ww) if ok[j]][:20])
+    top_sets.append([inv_s[j] for j in np.argsort(-ww, kind="stable") if ok[j]][:20])
 seed_top = {t for t, *_ in top10}
 stab = np.mean([len(seed_top & set(s)) / 20 for s in top_sets[1:]])
 res["qThreeStab"] = f"{100 * stab:.0f}"
