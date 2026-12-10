@@ -1,16 +1,24 @@
 # raw data stays out of Git (see README)
 data/*
 !data/.gitkeep
+
+# Python
 __pycache__/
 *.pyc
+.venv/
 .ipynb_checkpoints/
+
+# macOS and Office lock files
 .DS_Store
-# LaTeX build files
-docs/*.aux
-docs/*.log
-docs/*.out
-docs/*.toc
-docs/*.fls
-docs/*.fdb_latexmk
-docs/*.synctex.gz
 ~$*
+
+# LaTeX build files (docs/ and report/); the PDFs themselves are kept
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg

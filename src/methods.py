@@ -194,3 +194,96 @@ def my_pair_ratio_matrix(X, y, c):
         R = pairs / np.outer(theta, theta)
     np.fill_diagonal(R, np.nan)
     return R, pairs, theta
+
+
+# ---------------------------------------------------------------------------------------
+# Final report additions: ROC / AUC (Q4) and calibration (Q5). All from scratch, NumPy only.
+# ---------------------------------------------------------------------------------------
+
+# ROC: sweep the threshold t over every distinct score; TPR(t) = P(s > t | spam),
+# FPR(t) = P(s > t | ham). Tied scores move together, so the curve has one point per tie group.
+def my_roc_curve(scores, y):
+    """(fpr, tpr) arrays, starting at (0, 0) and ending at (1, 1)."""
+    scores, y = np.asarray(scores, float), np.asarray(y, int)
+    order = np.argsort(-scores, kind="mergesort")
+    s, yy = scores[order], y[order]
+    last_of_tie = np.r_[np.flatnonzero(np.diff(s)), len(s) - 1]
+    tp = np.cumsum(yy)[last_of_tie]
+    fp = np.cumsum(1 - yy)[last_of_tie]
+    return np.r_[0.0, fp / fp[-1]], np.r_[0.0, tp / tp[-1]]
+
+
+# AUC = P(s_spam > s_ham) + 0.5 P(s_spam = s_ham)   (Mann-Whitney form, uses ranks)
+def my_auc(scores, y):
+    """Area under the ROC curve from average ranks (ties count one half)."""
+    scores, y = np.asarray(scores, float), np.asarray(y, int)
+    order = np.argsort(scores, kind="mergesort")
+    s = scores[order]
+    ranks = np.empty(len(s))
+    i = 0
+    while i < len(s):                      # average rank inside each tie group
+        j = i
+        while j + 1 < len(s) and s[j + 1] == s[i]:
+            j += 1
+        ranks[order[i:j + 1]] = (i + j) / 2 + 1
+        i = j + 1
+    n1, n0 = y.sum(), len(y) - y.sum()
+    return (ranks[y == 1].sum() - n1 * (n1 + 1) / 2) / (n1 * n0)
+
+
+# Platt scaling: P(spam | s) = sigma(a s + c), fit by Newton's method on the log-likelihood.
+# Gradient g = Z^T (y - p), Hessian H = -Z^T diag(p(1-p)) Z with Z = [s, 1].
+def my_platt(s, y, iters=100, tol=1e-12):
+    """(a, c) maximising sum_d [y_d log p_d + (1 - y_d) log(1 - p_d)], p_d = sigma(a s_d + c).
+    Uses Platt's (1999) smoothed targets so that separable data still gives finite a."""
+    s, y = np.asarray(s, float), np.asarray(y, int)
+    n1, n0 = y.sum(), len(y) - y.sum()
+    t = np.where(y == 1, (n1 + 1) / (n1 + 2), 1 / (n0 + 2))
+    Z = np.column_stack([s, np.ones_like(s)])
+    beta = np.zeros(2)
+    for _ in range(iters):
+        p = 1 / (1 + np.exp(-(Z @ beta)))
+        g = Z.T @ (t - p)
+        H = (Z * (p * (1 - p))[:, None]).T @ Z + 1e-12 * np.eye(2)
+        step = np.linalg.solve(H, g)
+        beta = beta + step
+        if np.abs(step).max() < tol:
+            break
+    return beta[0], beta[1]
+
+
+def my_sigmoid(z):
+    """1 / (1 + exp(-z)) without overflow warnings."""
+    z = np.asarray(z, float)
+    out = np.empty_like(z)
+    pos = z >= 0
+    out[pos] = 1 / (1 + np.exp(-z[pos]))
+    ez = np.exp(z[~pos])
+    out[~pos] = ez / (1 + ez)
+    return out
+
+
+# ECE = sum_k (n_k / n) |mean predicted_k - observed rate_k| over equal-width bins
+def my_ece(p, y, bins=10):
+    """Expected calibration error of predicted P(spam) p against labels y."""
+    p, y = np.asarray(p, float), np.asarray(y, float)
+    idx = np.clip((p * bins).astype(int), 0, bins - 1)
+    total = 0.0
+    for k in range(bins):
+        m = idx == k
+        if m.any():
+            total += m.mean() * abs(p[m].mean() - y[m].mean())
+    return total
+
+
+# Brier = (1/n) sum (p_d - y_d)^2;  log loss = -(1/n) sum [y log p + (1 - y) log(1 - p)]
+def my_brier(p, y):
+    """Mean squared error of the probability forecast."""
+    return float(np.mean((np.asarray(p, float) - np.asarray(y, float)) ** 2))
+
+
+def my_log_loss(p, y, eps=1e-15):
+    """Mean negative log-likelihood; p is clipped to [eps, 1 - eps]."""
+    p = np.clip(np.asarray(p, float), eps, 1 - eps)
+    y = np.asarray(y, float)
+    return float(-np.mean(y * np.log(p) + (1 - y) * np.log(1 - p)))

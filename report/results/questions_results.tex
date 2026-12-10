@@ -1,0 +1,183 @@
+% src/report_questions.py
+% Generated automatically -- do not edit by hand.
+\resdef{ablBaseF}{0.950}
+\resdef{ablBaseD}{--}
+\resdef{ablNolowerF}{0.941}
+\resdef{ablNolowerD}{-0.008}
+\resdef{ablWsF}{0.933}
+\resdef{ablWsD}{-0.017}
+\resdef{ablStopF}{0.949}
+\resdef{ablStopD}{-0.001}
+\resdef{ablStemF}{0.951}
+\resdef{ablStemD}{+0.001}
+\resdef{ablBigramF}{0.951}
+\resdef{ablBigramD}{+0.002}
+\resdef{ablNumF}{0.950}
+\resdef{ablNumD}{+0.000}
+\resdef{ablNodigitF}{0.941}
+\resdef{ablNodigitD}{-0.008}
+\resdef{ablRows}{Baseline (ours): lower-case, split on non-alphanumerics & 7{,}824 & 0.972 & 0.929 & 0.950 & -- & -- & 0.981 \\
+No lower-casing & 9{,}742 & 0.963 & 0.921 & 0.941 & $-0.008 \pm 0.002$ & 3/16 & 0.979 \\
+Whitespace split (punctuation kept) & 11{,}891 & 0.974 & 0.896 & 0.933 & $-0.017 \pm 0.002$ & 1/19 & 0.972 \\
+Remove stop words (318-word list) & 7{,}556 & 0.962 & 0.936 & 0.949 & $-0.001 \pm 0.002$ & 10/10 & 0.987 \\
+Light stemming & 6{,}857 & 0.973 & 0.929 & 0.951 & $+0.001 \pm 0.001$ & 12/6 & 0.980 \\
+Unigrams + bigrams & 44{,}362 & 0.987 & 0.918 & 0.951 & $+0.002 \pm 0.002$ & 10/9 & 0.977 \\
+Every number $\to$ one token \texttt{\_num\_} & 7{,}201 & 0.956 & 0.944 & 0.950 & $+0.000 \pm 0.001$ & 12/8 & 0.982 \\
+Drop every token that contains a digit & 6{,}829 & 0.958 & 0.926 & 0.941 & $-0.008 \pm 0.001$ & 2/18 & 0.979}
+\resdef{ablSplits}{20}
+\resdef{ablBaseSd}{0.014}
+\resdef{ablBiggest}{ws}
+\resdef{ablNolowerAbs}{0.008}
+\resdef{ablNolowerRec}{0.921}
+\resdef{ablNolowerPrec}{0.963}
+\resdef{ablNolowerAuc}{0.979}
+\resdef{ablWsAbs}{0.017}
+\resdef{ablWsRec}{0.896}
+\resdef{ablWsPrec}{0.974}
+\resdef{ablWsAuc}{0.972}
+\resdef{ablStopAbs}{0.001}
+\resdef{ablStopRec}{0.936}
+\resdef{ablStopPrec}{0.962}
+\resdef{ablStopAuc}{0.987}
+\resdef{ablStemAbs}{0.001}
+\resdef{ablStemRec}{0.929}
+\resdef{ablStemPrec}{0.973}
+\resdef{ablStemAuc}{0.980}
+\resdef{ablBigramAbs}{0.002}
+\resdef{ablBigramRec}{0.918}
+\resdef{ablBigramPrec}{0.987}
+\resdef{ablBigramAuc}{0.977}
+\resdef{ablNumAbs}{0.000}
+\resdef{ablNumRec}{0.944}
+\resdef{ablNumPrec}{0.956}
+\resdef{ablNumAuc}{0.982}
+\resdef{ablNodigitAbs}{0.008}
+\resdef{ablNodigitRec}{0.926}
+\resdef{ablNodigitPrec}{0.958}
+\resdef{ablNodigitAuc}{0.979}
+\resdef{ablBaseRec}{0.929}
+\resdef{ablBasePrec}{0.972}
+\resdef{ablBaseAuc}{0.981}
+\resdef{qTwoBothFSixFour}{2}
+\resdef{qTwoAnyFSixFour}{3}
+\resdef{qTwoAccFSixFour}{0.983}
+\resdef{qTwoRecFSixFour}{0.906}
+\resdef{qTwoChangedFSixFour}{0}
+\resdef{qTwoNanFSixFour}{2}
+\resdef{qTwoSpamlostFSixFour}{0}
+\resdef{qTwoBothFThreeTwo}{425}
+\resdef{qTwoAnyFThreeTwo}{510}
+\resdef{qTwoAccFThreeTwo}{0.876}
+\resdef{qTwoRecFThreeTwo}{0.101}
+\resdef{qTwoChangedFThreeTwo}{121}
+\resdef{qTwoNanFThreeTwo}{425}
+\resdef{qTwoSpamlostFThreeTwo}{131}
+\resdef{qTwoAccLog}{0.983}
+\resdef{qTwoRecLog}{0.906}
+\resdef{qTwoMinLogTen}{-498.8}
+\resdef{qTwoMaxL}{157}
+\resdef{qTwoMinRowLogTen}{-414.3}
+\resdef{qTwoMinRowL}{157}
+\resdef{qTwoMeanLogTen}{-2.88}
+\resdef{qTwoLSixFour}{113}
+\resdef{qTwoLThreeTwo}{16}
+\resdef{qTwoCatRows}{1 & 19 & 0.3\% & 100.0\% \\
+2 & 39 & 0.0\% & 100.0\% \\
+5 & 96 & 43.0\% & 60.7\% \\
+10 & 182 & 86.0\% & 54.3\% \\
+20 & 373 & 100.0\% & 52.7\%}
+\resdef{qThreeRows}{1 & \texttt{claim} & 5.60 & 98 & 0 & general spam word \\
+2 & \texttt{prize} & 5.32 & 74 & 0 & general spam word \\
+3 & \texttt{150p} & 5.13 & 61 & 0 & price / number \\
+4 & \texttt{won} & 5.07 & 57 & 0 & general spam word \\
+5 & \texttt{cs} & 4.96 & 51 & 0 & tokenizer fragment \\
+6 & \texttt{tone} & 4.90 & 48 & 0 & UK SMS-marketing era \\
+7 & \texttt{guaranteed} & 4.79 & 43 & 0 & general spam word \\
+8 & \texttt{18} & 4.74 & 41 & 0 & price / number \\
+9 & \texttt{www} & 4.70 & 79 & 1 & UK SMS-marketing era \\
+10 & \texttt{500} & 4.64 & 37 & 0 & price / number \\
+11 & \texttt{1000} & 4.44 & 30 & 0 & price / number \\
+12 & \texttt{100} & 4.44 & 30 & 0 & price / number \\
+13 & \texttt{awarded} & 4.37 & 28 & 0 & general spam word \\
+14 & \texttt{150ppm} & 4.34 & 27 & 0 & price / number \\
+15 & \texttt{uk} & 4.27 & 51 & 1 & UK SMS-marketing era \\
+16 & \texttt{000} & 4.27 & 25 & 0 & price / number \\
+17 & \texttt{collection} & 4.19 & 23 & 0 & general spam word \\
+18 & \texttt{ringtone} & 4.14 & 22 & 0 & UK SMS-marketing era \\
+19 & \texttt{mob} & 4.05 & 20 & 0 & UK SMS-marketing era \\
+20 & \texttt{http} & 4.05 & 20 & 0 & UK SMS-marketing era}
+\resdef{qThreeAnyRows}{\texttt{claim} (5.60; 98/0), \texttt{prize} (5.32; 74/0), \texttt{150p} (5.13; 61/0), \texttt{won} (5.07; 57/0), \texttt{cs} (4.96; 51/0), \texttt{tone} (4.90; 48/0)}
+\resdef{qThreeDigitTop}{7}
+\resdef{qThreeUKTop}{6}
+\resdef{qThreeMaxAnyLLR}{5.60}
+\resdef{qThreeMaxLLR}{5.60}
+\resdef{qThreeMaxWord}{\texttt{claim}}
+\resdef{qThreeMinLLR}{-4.48}
+\resdef{qThreeDigitSpam}{94.8}
+\resdef{qThreeDigitHam}{15.7}
+\resdef{qThreeDigitMass}{23.2}
+\resdef{qThreeStab}{83}
+\resdef{qFourC}{1}
+\resdef{qFourAucNB}{0.9773}
+\resdef{qFourAucLR}{0.9864}
+\resdef{qFourAucDiff}{-0.0090}
+\resdef{qFourAucCI}{[-0.0191, -0.0002]}
+\resdef{qFourAucChk}{0}
+\resdef{qFourPrecLR}{1.000}
+\resdef{qFourRecLR}{0.906}
+\resdef{qFourFLR}{0.951}
+\resdef{qFourFNB}{0.934}
+\resdef{qFourTNB}{1}
+\resdef{qFourTLR}{29}
+\resdef{qFourFPLR}{0}
+\resdef{qFourFNLR}{14}
+\resdef{qFourLCRows}{20 & 0.748 $\pm$ 0.068 & 0.698 $\pm$ 0.074 & 0.438 & 0.062 & 83\% \\
+50 & 0.842 $\pm$ 0.038 & 0.866 $\pm$ 0.040 & 0.597 & 0.185 & 20\% \\
+100 & 0.880 $\pm$ 0.026 & 0.925 $\pm$ 0.028 & 0.689 & 0.402 & 0\% \\
+200 & 0.924 $\pm$ 0.012 & 0.958 $\pm$ 0.009 & 0.820 & 0.668 & 0\% \\
+500 & 0.951 $\pm$ 0.007 & 0.976 $\pm$ 0.003 & 0.871 & 0.817 & 0\% \\
+1{,}000 & 0.962 $\pm$ 0.004 & 0.980 $\pm$ 0.002 & 0.899 & 0.868 & 0\% \\
+2{,}000 & 0.970 $\pm$ 0.003 & 0.984 $\pm$ 0.002 & 0.921 & 0.904 & 0\% \\
+4{,}460 & 0.977 $\pm$ 0.000 & 0.986 $\pm$ 0.000 & 0.934 & 0.951 & 0\%}
+\resdef{qFourReps}{30}
+\resdef{qFourCross}{50}
+\resdef{qFourAucNBA}{0.748}
+\resdef{qFourAucLRA}{0.698}
+\resdef{qFourAucNBB}{0.842}
+\resdef{qFourAucLRB}{0.866}
+\resdef{qFourAucNBC}{0.880}
+\resdef{qFourAucLRC}{0.925}
+\resdef{qFiveRows}{Naive Bayes, raw & 0.0139 & 0.0151 & 0.1206 & 0.9773 & 85.6\% \\
+NB + Platt scaling & 0.0077 & 0.0154 & 0.0748 & 0.9773 & 42.2\% \\
+NB + isotonic regression & 0.0072 & 0.0148 & 0.0670 & 0.9781 & 24.5\% \\
+Logistic regression (reference) & 0.0137 & 0.0121 & 0.0553 & 0.9864 & 20.8\%}
+\resdef{qFivePlattA}{0.348}
+\resdef{qFivePlattC}{-0.930}
+\resdef{qFivePlattInv}{2.9}
+\resdef{qFiveEceRaw}{0.0139}
+\resdef{qFiveLLRaw}{0.1206}
+\resdef{qFiveBrierRaw}{0.0151}
+\resdef{qFiveExtRaw}{85.6}
+\resdef{qFiveMaxWrongRaw}{1.0000}
+\resdef{qFiveEceCIRaw}{[0.0085, 0.0223]}
+\resdef{qFiveLLCIRaw}{[0.0569, 0.2031]}
+\resdef{qFiveEcePlatt}{0.0077}
+\resdef{qFiveLLPlatt}{0.0748}
+\resdef{qFiveBrierPlatt}{0.0154}
+\resdef{qFiveExtPlatt}{42.2}
+\resdef{qFiveMaxWrongPlatt}{1.0000}
+\resdef{qFiveEceCIPlatt}{[0.0052, 0.0156]}
+\resdef{qFiveLLCIPlatt}{[0.0480, 0.1087]}
+\resdef{qFiveEceIso}{0.0072}
+\resdef{qFiveLLIso}{0.0670}
+\resdef{qFiveBrierIso}{0.0148}
+\resdef{qFiveExtIso}{24.5}
+\resdef{qFiveMaxWrongIso}{0.9938}
+\resdef{qFiveEceCIIso}{[0.0035, 0.0151]}
+\resdef{qFiveLLCIIso}{[0.0424, 0.0964]}
+\resdef{qFiveDLLPlatt}{+0.0459 [+0.0073, +0.0945]}
+\resdef{qFiveDEcePlatt}{+0.0046 [-0.0057, +0.0139]}
+\resdef{qFiveDLLIso}{+0.0541 [+0.0109, +0.1123]}
+\resdef{qFiveDEceIso}{+0.0063 [+0.0023, +0.0093]}
+\resdef{qFiveIsoLevels}{15}
+\resdef{qFiveOOFAuc}{0.9789}
